@@ -11,7 +11,8 @@ Orden por prioridad. Se actualiza en cada entrega (✅ hecho · 🔧 en curso ·
   Se ve el aviso «MODO PRUEBAS» abajo en el centro.
 - ✅ **Mapas a la mitad**: superficie x4 respecto a la v1 (antes x8). Mismo número de zonas de aliens, así que
   hay menos recorrido vacío entre combates.
-- ✅ **Minimapa**: sin recuadro rectangular detrás; el marco sigue la forma del mapa y ocupa todo el hueco.
+- ✅ **Minimapa** estilo MMO de naves: rectangular en vista cenital, con el mapa entero ocupando el recuadro,
+  coordenadas de la nave en la cabecera y ejes X/Y que se cruzan en ella.
   El mapa táctico (Tab) usa el mismo estilo.
 
 ## P1 · Rediseño del sonido (quitar la sensación arcade de 8/16 bits)

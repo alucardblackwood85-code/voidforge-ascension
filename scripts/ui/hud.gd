@@ -63,8 +63,8 @@ func _ready() -> void:
 	inv_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	inv_btn.offset_left = -236
 	inv_btn.offset_right = -16
-	inv_btn.offset_top = 262
-	inv_btn.offset_bottom = 294
+	inv_btn.offset_top = 328
+	inv_btn.offset_bottom = 360
 	root.add_child(inv_btn)
 
 	if Controls.is_touch:
@@ -246,15 +246,15 @@ func _draw_canvas() -> void:
 			canvas.draw_rect(Rect2(cx - bw * 0.5, by + 16, bw * boss.shield / boss.shield_max, 4), Color("4ab8ff"))
 
 	# Botín y bodega
-	# Minimapa 2:1 (el mapa en proyección iso siempre tiene esa proporción).
-	var rx := vs.x - 336.0
-	_minimap(Rect2(rx, 16, 320, 170))
-	rx = vs.x - 236.0
-	_text(Vector2(rx, 208), "Créditos  " + GameData.format_num(sector.loot.get("credits", 0)), 15, GameData.mat_color("credits"))
-	_text(Vector2(rx, 228), "Bodega  %d / %d" % [sector.cargo_used, sector.cargo_capacity()], 15, UiTheme.WARN if sector.cargo_used >= sector.cargo_capacity() else UiTheme.TEXT)
+	# Minimapa rectangular arriba a la derecha (como máximo 300 x 210 con la cabecera).
+	_minimap(Rect2(vs.x - 316.0, 16, 300, 236))
+	var rx := vs.x - 236.0
+	var ly := 274.0
+	_text(Vector2(rx, ly), "Créditos  " + GameData.format_num(sector.loot.get("credits", 0)), 15, GameData.mat_color("credits"))
+	_text(Vector2(rx, ly + 20), "Bodega  %d / %d" % [sector.cargo_used, sector.cargo_capacity()], 15, UiTheme.WARN if sector.cargo_used >= sector.cargo_capacity() else UiTheme.TEXT)
 	if sector.loot.get("nexo", 0) > 0:
-		_text(Vector2(rx, 248), "Cristales Nexo  %d" % sector.loot["nexo"], 15, GameData.mat_color("nexo"))
-	var py := 320.0
+		_text(Vector2(rx, ly + 40), "Cristales Nexo  %d" % sector.loot["nexo"], 15, GameData.mat_color("nexo"))
+	var py := 386.0
 	for pk in pickups:
 		var a := clampf(pk["t"], 0.0, 1.0)
 		_text(Vector2(rx, py), "+%s %s" % [GameData.format_num(pk["amount"]), GameData.mat_name(pk["item"])], 14, Color(GameData.mat_color(pk["item"]), a))
@@ -295,11 +295,11 @@ func _draw_canvas() -> void:
 		canvas.draw_rect(Rect2(vs.x - 30, 0, 30, vs.y), c)
 
 	if map_open:
-		var mw := minf(vs.x * 0.88, vs.y * 0.8 * 2.0)
-		var mh := mw * 0.5
+		var mw := vs.x * 0.88
+		var mh := vs.y * 0.8
 		canvas.draw_rect(Rect2(Vector2.ZERO, vs), Color(0, 0, 0, 0.6))
-		_minimap(Rect2((vs.x - mw) * 0.5, (vs.y - mh) * 0.5, mw, mh), true)
-		_text(Vector2(cx - 300, (vs.y - mh) * 0.5 - 12), "MAPA TÁCTICO — %s" % sector.objective_text(), 20, UiTheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER, 600)
+		_minimap(Rect2((vs.x - mw) * 0.5, (vs.y - mh) * 0.5 + 10, mw, mh), true)
+		_text(Vector2(cx - 300, (vs.y - mh) * 0.5 - 6), "MAPA TÁCTICO — %s" % sector.objective_text(), 20, UiTheme.ACCENT, HORIZONTAL_ALIGNMENT_CENTER, 600)
 
 
 func _ability(pos: Vector2, key: String, name: String, cd: float, max_cd: float) -> void:
@@ -338,46 +338,45 @@ func minimap_plane_at_mouse() -> Vector2:
 	var m := canvas.get_local_mouse_position()
 	if _mm_rect.size == Vector2.ZERO or not _mm_rect.has_point(m):
 		return Vector2.INF
-	var p := Iso.to_plane((m - _mm_off) / _mm_sc)
+	var p := (m - _mm_off) / _mm_sc
 	var b: Rect2 = sector.bounds
-	if p.x < -60.0 or p.y < -60.0 or p.x > b.size.x + 60.0 or p.y > b.size.y + 60.0:
+	if p.x < 0.0 or p.y < 0.0 or p.x > b.size.x or p.y > b.size.y:
 		return Vector2.INF
 	return p
 
 
 func _minimap(r: Rect2, full: bool = false) -> void:
+	# Minimapa rectangular en vista cenital (el plano del juego, como en los MMO de naves): el mapa entero
+	# ocupa el recuadro, arriba las coordenadas de la nave y dos ejes que se cruzan en ella.
+	var b: Rect2 = sector.bounds
+	var head_h := 22.0 if not full else 30.0
+	var pad := 4.0
+	var avail := Vector2(r.size.x - pad * 2.0, r.size.y - head_h - pad * 2.0)
+	var sc := minf(avail.x / b.size.x, avail.y / b.size.y)
+	var msize := b.size * sc
+	var mpos := Vector2(r.end.x - pad - msize.x, r.position.y + head_h + pad)   # pegado a la derecha
+	if full:
+		mpos.x = r.position.x + (r.size.x - msize.x) * 0.5
+	var mrect := Rect2(mpos, msize)
+	var panel := Rect2(mpos.x - pad, r.position.y, msize.x + pad * 2.0, head_h + msize.y + pad * 2.0)
+	var off := mpos - b.position * sc
 	# Con el mapa táctico abierto, los clics van a él (el minimapa pequeño queda tapado).
 	if full or not map_open:
-		_mm_rect = r
-	var b: Rect2 = sector.bounds
-	var corners := [Vector2.ZERO, Vector2(b.size.x, 0), b.size, Vector2(0, b.size.y)]
-	var mn := Vector2(INF, INF)
-	var mx := Vector2(-INF, -INF)
-	for c in corners:
-		var s := Iso.to_screen(c)
-		mn = mn.min(s)
-		mx = mx.max(s)
-	var span := mx - mn
-	var sc := minf((r.size.x - 4) / span.x, (r.size.y - 4) / span.y)
-	var off := r.position + (r.size - span * sc) * 0.5 - mn * sc
-	if full or not map_open:
+		_mm_rect = mrect
 		_mm_sc = sc
 		_mm_off = off
-	var tf := func(p: Vector2) -> Vector2: return Iso.to_screen(p) * sc + off
-	# El minimapa ES el mapa: sin recuadro rectangular detrás; el marco sigue la forma del sector
-	# (en proyección iso el rectángulo del plano se ve como un rombo que ocupa todo el hueco 2:1).
-	var pts := PackedVector2Array()
-	for c in corners:
-		pts.append(tf.call(c))
-	var outline := pts.duplicate()
-	outline.append(pts[0])
-	canvas.draw_polyline(outline, Color(0, 0, 0, 0.55), 6.0, true)   # sombra para separarlo del fondo
-	canvas.draw_colored_polygon(pts, Color(0.01, 0.02, 0.04, 0.92))
+	var tf := func(p: Vector2) -> Vector2: return p * sc + off
+	# Marco y cabecera con las coordenadas de la nave.
+	canvas.draw_rect(panel, Color(0.02, 0.03, 0.06, 0.92))
+	canvas.draw_rect(Rect2(panel.position, Vector2(panel.size.x, head_h)), Color(0.06, 0.09, 0.14, 0.95))
+	var pp0: Vector2 = sector.player.plane_pos
+	_text(panel.position + Vector2(8, head_h * 0.5 + (5 if not full else 7)), "%d / %d" % [int(pp0.x / 100.0), int(pp0.y / 100.0)], 14 if not full else 18, UiTheme.TEXT)
+	# Fondo: la imagen del bioma ocupando todo el mapa.
 	var tex := _mm_texture()
 	if tex:
-		canvas.draw_polygon(pts, PackedColorArray([Color(1.6, 1.6, 1.7, 1.0)]), PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]), tex)
+		canvas.draw_texture_rect(tex, mrect, false, Color(1.35, 1.35, 1.45, 1.0))
 	else:
-		canvas.draw_colored_polygon(pts, Color(0.1, 0.13, 0.2, 0.8))
+		canvas.draw_rect(mrect, Color(0.1, 0.13, 0.2, 0.8))
 	# Obstáculos (rocas y depósitos) a escala: la ruta automática los esquiva.
 	for list in sector.asteroids_by_cell.values():
 		for a in list:
@@ -391,7 +390,9 @@ func _minimap(r: Rect2, full: bool = false) -> void:
 			if is_instance_valid(e) and e.alive:
 				left += 1
 		var zc: Vector2 = tf.call(z["pos"])
-		var zr: float = z["r"] * sc * 1.15
+		var zr: float = z["r"] * sc
+		# Que el círculo no se salga del recuadro en las zonas pegadas al borde.
+		zr = maxf(zr * 0.6, minf(zr, minf(minf(zc.x - mrect.position.x, mrect.end.x - zc.x), minf(zc.y - mrect.position.y, mrect.end.y - zc.y))))
 		if z["kind"] == "boss":
 			if left == 0:
 				continue
@@ -445,18 +446,22 @@ func _minimap(r: Rect2, full: bool = false) -> void:
 			line.append(tf.call(q))
 		canvas.draw_polyline(line, Color(0.4, 1.0, 0.85, 0.85), 1.5, true)
 		canvas.draw_circle(line[line.size() - 1], 3.0 if not full else 5.0, Color(0.4, 1.0, 0.85))
-	# Nave: flecha blanca orientada según su rumbo.
+	# Ejes X e Y que se cruzan en la nave.
 	var pp: Vector2 = tf.call(sector.player.plane_pos)
-	var dir := Iso.to_screen(Vector2.from_angle(sector.player.heading)).normalized()
+	var axis := Color(1, 1, 1, 0.38)
+	canvas.draw_line(Vector2(mrect.position.x, pp.y), Vector2(mrect.end.x, pp.y), axis, 1.0)
+	canvas.draw_line(Vector2(pp.x, mrect.position.y), Vector2(pp.x, mrect.end.y), axis, 1.0)
+	# Nave: flecha blanca orientada según su rumbo.
+	var dir := Vector2.from_angle(sector.player.heading)
 	var side := dir.orthogonal()
 	var L := 7.0 if not full else 11.0
 	var tri := PackedVector2Array([pp + dir * L, pp - dir * L * 0.6 + side * L * 0.6, pp - dir * L * 0.3, pp - dir * L * 0.6 - side * L * 0.6])
 	canvas.draw_colored_polygon(tri, Color.WHITE)
 	tri.append(tri[0])
 	canvas.draw_polyline(tri, Color(0, 0, 0, 0.9), 1.2, true)
-	# Marco con la forma del mapa (encima de todo para recortar visualmente lo que asome).
-	canvas.draw_polyline(outline, UiTheme.BORDER, 3.0 if not full else 4.0, true)
-	canvas.draw_polyline(outline, Color(sector.biome.get("border", UiTheme.ACCENT), 0.9), 1.4, true)
+	# Bordes: el del mapa (color del bioma) y el del panel.
+	canvas.draw_rect(mrect, Color(sector.biome.get("border", UiTheme.ACCENT), 0.7), false, 1.0)
+	canvas.draw_rect(panel, UiTheme.BORDER, false, 2.0 if not full else 3.0)
 
 
 # --- Pausa y resultados -----------------------------------------------------------------
