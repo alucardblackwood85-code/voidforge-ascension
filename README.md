@@ -5,6 +5,9 @@ Diseño completo en [`docs/GDD_VOIDFORGE_ASCENSION_v0_2_final.docx`](docs/GDD_VO
 
 ▶ **Jugar en el navegador (también en el móvil):** https://alucardblackwood85-code.github.io/voidforge-ascension/
 
+🧪 **Modo pruebas** (todo desbloqueado y recursos infinitos, guardado aparte): añade `?dev=1` a la dirección.
+Hoja de ruta: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
 Cada `push` a `main` compila automáticamente la versión web (GitHub Pages) y una build de Windows
 (descargable como artefacto en la pestaña *Actions*).
 

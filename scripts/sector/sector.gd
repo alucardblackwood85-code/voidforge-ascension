@@ -91,7 +91,7 @@ var zones: Array = []
 const NAV_CELL := 160.0
 var nav: AStarGrid2D
 var nav_path: PackedVector2Array = PackedVector2Array()
-const MAP_SCALE := 2.83          # lado x2,83 = superficie x8 respecto a la v1
+const MAP_SCALE := 2.0           # lado x2 = superficie x4 respecto a la v1 (x8 dejaba demasiados espacios muertos)
 var bounds := Rect2()
 var run_xp := 0
 var kills_by: Dictionary = {}
@@ -263,7 +263,7 @@ func _generate() -> void:
 				nest.set_meta("nest", true)
 		"baliza":
 			objective_target = 3
-			# Con el mapa x8, las balizas van a media distancia (entre el 35% y el 65% de las celdas más lejanas).
+			# Con el mapa grande, las balizas van a media distancia (entre el 35% y el 65% de las celdas más lejanas).
 			var picks := far_cells.slice(far_cells.size() * 35 / 100, maxi(far_cells.size() * 65 / 100, far_cells.size() * 35 / 100 + 3))
 			picks.shuffle()
 			for i in objective_target:

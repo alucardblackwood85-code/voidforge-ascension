@@ -340,7 +340,7 @@ func minimap_plane_at_mouse() -> Vector2:
 		return Vector2.INF
 	var p := Iso.to_plane((m - _mm_off) / _mm_sc)
 	var b: Rect2 = sector.bounds
-	if p.x < -200.0 or p.y < -200.0 or p.x > b.size.x + 200.0 or p.y > b.size.y + 200.0:
+	if p.x < -60.0 or p.y < -60.0 or p.x > b.size.x + 60.0 or p.y > b.size.y + 60.0:
 		return Vector2.INF
 	return p
 
@@ -358,25 +358,26 @@ func _minimap(r: Rect2, full: bool = false) -> void:
 		mn = mn.min(s)
 		mx = mx.max(s)
 	var span := mx - mn
-	var sc := minf((r.size.x - 12) / span.x, (r.size.y - 12) / span.y)
+	var sc := minf((r.size.x - 4) / span.x, (r.size.y - 4) / span.y)
 	var off := r.position + (r.size - span * sc) * 0.5 - mn * sc
 	if full or not map_open:
 		_mm_sc = sc
 		_mm_off = off
 	var tf := func(p: Vector2) -> Vector2: return Iso.to_screen(p) * sc + off
-	canvas.draw_rect(r, Color(0.01, 0.02, 0.04, 0.88))
-	# Fondo: la imagen del bioma en miniatura, recortada al rombo del mapa.
+	# El minimapa ES el mapa: sin recuadro rectangular detrás; el marco sigue la forma del sector
+	# (en proyección iso el rectángulo del plano se ve como un rombo que ocupa todo el hueco 2:1).
 	var pts := PackedVector2Array()
 	for c in corners:
 		pts.append(tf.call(c))
+	var outline := pts.duplicate()
+	outline.append(pts[0])
+	canvas.draw_polyline(outline, Color(0, 0, 0, 0.55), 6.0, true)   # sombra para separarlo del fondo
+	canvas.draw_colored_polygon(pts, Color(0.01, 0.02, 0.04, 0.92))
 	var tex := _mm_texture()
 	if tex:
 		canvas.draw_polygon(pts, PackedColorArray([Color(1.6, 1.6, 1.7, 1.0)]), PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]), tex)
 	else:
 		canvas.draw_colored_polygon(pts, Color(0.1, 0.13, 0.2, 0.8))
-	var outline := pts.duplicate()
-	outline.append(pts[0])
-	canvas.draw_polyline(outline, Color(sector.biome.get("border", UiTheme.ACCENT), 0.8), 1.5, true)
 	# Obstáculos (rocas y depósitos) a escala: la ruta automática los esquiva.
 	for list in sector.asteroids_by_cell.values():
 		for a in list:
@@ -453,7 +454,9 @@ func _minimap(r: Rect2, full: bool = false) -> void:
 	canvas.draw_colored_polygon(tri, Color.WHITE)
 	tri.append(tri[0])
 	canvas.draw_polyline(tri, Color(0, 0, 0, 0.9), 1.2, true)
-	canvas.draw_rect(r, UiTheme.BORDER, false, 1.0)
+	# Marco con la forma del mapa (encima de todo para recortar visualmente lo que asome).
+	canvas.draw_polyline(outline, UiTheme.BORDER, 3.0 if not full else 4.0, true)
+	canvas.draw_polyline(outline, Color(sector.biome.get("border", UiTheme.ACCENT), 0.9), 1.4, true)
 
 
 # --- Pausa y resultados -----------------------------------------------------------------

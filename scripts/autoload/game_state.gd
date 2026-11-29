@@ -7,6 +7,11 @@ signal leveled_up(level: int)
 
 const SAVE_PATH := "user://voidforge_save.json"
 const PLAYTEST_SAVE_PATH := "user://voidforge_playtest.json"   # el playtest nunca toca la partida real
+## Modo pruebas (?dev=1 en la web o -- --dev en escritorio): todo desbloqueado y recursos infinitos,
+## en un guardado aparte que nunca toca la partida real. Quitar o desactivar antes de la versión de salida.
+const DEV_SAVE_PATH := "user://voidforge_dev.json"
+const DEV_AMOUNT := 999_999_999
+var dev_mode := false
 var save_path := SAVE_PATH
 const SAVE_VERSION := 2
 const HOTBAR_SIZE := 10
@@ -21,7 +26,88 @@ var last_result: Dictionary = {}
 func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--playtest"):
 		save_path = PLAYTEST_SAVE_PATH.replace(".json", "_%d.json" % OS.get_process_id())
+	elif _dev_requested():
+		dev_mode = true
+		save_path = DEV_SAVE_PATH
 	load_game()
+	if dev_mode:
+		apply_dev_profile()
+		_add_dev_banner()
+
+
+func _dev_requested() -> bool:
+	if OS.get_cmdline_user_args().has("--dev"):
+		return true
+	if OS.has_feature("web"):
+		var q = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('dev') || ''", true)
+		return str(q) in ["1", "true", "si", "on"]
+	return false
+
+
+## Perfil de pruebas: todas las naves, el pet y los módulos desbloqueados, todos los mapas abiertos,
+## nivel máximo, un ejemplar de cada láser, generador y láser de pet, y recursos sin fin (pay no descuenta).
+func apply_dev_profile() -> void:
+	for k in ["credits", "nexo", "seals"]:
+		data[k] = DEV_AMOUNT
+	for id in GameData.MATERIALS.keys():
+		data["materials"][id] = 999_999
+	for id in GameData.AMMO.keys():
+		data["ammo"][id] = 9_999_999
+	for id in GameData.MISSILES.keys():
+		data["missiles"][id] = 99_999
+	for id in GameData.ITEMS.keys():
+		data["items"][id] = 9_999
+	for id in GameData.SHIPS.keys():
+		if not data["ships"].has(id):
+			data["ships"].append(id)
+		ensure_loadout(id)
+	for k in data["unlocks"].keys():
+		data["unlocks"][k] = true
+	data["unlocks"]["pet"] = true
+	data["unlocks"]["modules"] = true
+	data["xp"] = maxi(int(data["xp"]), GameData.xp_for_level(GameData.MAX_LEVEL))
+	data["pet"]["xp"] = maxi(int(data["pet"]["xp"]), GameData.pet_xp_for_level(GameData.PET_MAX_LEVEL))
+	data["sector_max"] = 99
+	data["asc_max"] = GameData.ASC_MAX
+	data["tutorial_done"] = true
+	var owned := {}
+	for list_key in ["lasers", "gens", "drone_lasers"]:
+		for it in data[list_key]:
+			owned[list_key + ":" + str(it["id"])] = true
+	for id in GameData.LASERS.keys():
+		if not owned.has("lasers:" + id):
+			add_laser(id)
+	for id in GameData.GENERATORS.keys():
+		if not owned.has("gens:" + id):
+			add_generator(id)
+	for id in GameData.DRONE_LASERS.keys():
+		if not owned.has("drone_lasers:" + id):
+			add_drone_laser(id)
+	rank_claimed_silent()
+	save_game()
+	changed.emit()
+
+
+## En modo pruebas no se reparten de golpe las 21 recompensas de rango (llenarían el inicio de avisos).
+func rank_claimed_silent() -> void:
+	data["rank_claimed"] = maxi(int(data["rank_claimed"]), level())
+	data["rank_log"] = []
+
+
+func _add_dev_banner() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 128
+	var lbl := Label.new()
+	lbl.text = "MODO PRUEBAS · todo desbloqueado · recursos infinitos"
+	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3, 0.9))
+	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	lbl.add_theme_constant_override("outline_size", 4)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	lbl.position.y -= 6
+	layer.add_child(lbl)
+	add_child(layer)
 
 
 func new_profile() -> Dictionary:
@@ -225,6 +311,8 @@ func add_amount(id: String, qty: int) -> void:
 
 
 func can_afford(cost: Dictionary, times: int = 1) -> bool:
+	if dev_mode:
+		return true
 	for k in cost.keys():
 		if get_amount(k) < int(cost[k]) * times:
 			return false
@@ -234,6 +322,8 @@ func can_afford(cost: Dictionary, times: int = 1) -> bool:
 func pay(cost: Dictionary, times: int = 1) -> bool:
 	if not can_afford(cost, times):
 		return false
+	if dev_mode:
+		return true   # recursos infinitos
 	for k in cost.keys():
 		add_amount(k, -int(cost[k]) * times)
 	return true
@@ -902,6 +992,8 @@ func apply_run_result(result: Dictionary) -> void:
 	last_result = result
 	save_game()
 	changed.emit()
+	if dev_mode:
+		apply_dev_profile()   # vuelve a llenar lo gastado en la incursión
 
 
 # --- M17: récords locales y copia de seguridad ----------------------------------------------
