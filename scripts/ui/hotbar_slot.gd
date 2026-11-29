@@ -67,6 +67,9 @@ func _draw() -> void:
 			label = a["short"]
 			count = int(sector.run_ammo.get(e["id"], 0))
 			active = sector.active_ammo == e["id"]
+			var acd := float(a.get("cd", 0.0))
+			if acd > 0.0:
+				cd_frac = sector.ammo_cd_left(e["id"]) / acd
 		elif e["type"] == "missile":
 			var md: Dictionary = GameData.MISSILES[e["id"]]
 			color = md["color"]

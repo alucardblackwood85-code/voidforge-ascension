@@ -18,7 +18,8 @@ Orden por prioridad. Se actualiza en cada entrega (✅ hecho · 🔧 en curso ·
 ## P1 · Rediseño del sonido (quitar la sensación arcade de 8/16 bits)
 Hoy los 50+ efectos salen de un sintetizador propio (`scripts/tools/gen_sfx.gd`): barridos de tono, arpegios
 y ondas de sierra/cuadrada, que es justo lo que suena a consola antigua.
-1. ⏳ Elegir el origen del sonido nuevo (decisión pendiente):
+1. ✅ Origen: bibliotecas gratuitas con licencia comercial (Kenney y Theremin Lasers, CC0), con capas
+   propias o de IA más adelante si hace falta diferenciarlos. Opciones evaluadas:
    - **Bibliotecas con licencia comercial** (grabaciones y diseño profesional; p. ej. Sonniss GDC, Kenney CC0).
    - **Generación con IA** de efectos de sonido con licencia comercial (necesita clave de API).
    - Mezcla de ambas, con capas propias para que no suenen genéricos.
@@ -26,7 +27,13 @@ y ondas de sierra/cuadrada, que es justo lo que suena a consola antigua.
    salto de extracción (`warp`), habilidad del dron.
 3. ⏳ Recompensas e interfaz: quitar los arpegios tipo «nivel superado» (`objective`, `jackpot`, `pickup_rare`,
    `ui_*`, `craft`) por sonidos de cabina y holograma.
-4. ⏳ Combate: láseres por munición Mk-I…VI, disparos enemigos por facción, impactos y explosiones.
+4. 🔧 Combate:
+   - ✅ Láseres por munición Mk-I…VI con grabaciones CC0 elegidas en la prueba de audio
+     (créditos en `docs/CREDITOS_AUDIO.md`).
+   - ✅ Mk-VI pasa a ser **Ráfaga**: tres disparos seguidos con daño x6 y 3 s de enfriamiento; mientras se
+     enfría la nave dispara con la munición anterior. Sonido de ráfaga (Hyper 4 repetido 3 veces).
+   - ⏳ Misiles: lanzamiento e impacto (candidatos en la prueba de audio).
+   - ⏳ Disparos enemigos por facción, impactos y explosiones.
 5. ⏳ Revisar mezcla y volúmenes por bus, y que la música (OGG) case con los efectos nuevos.
 
 ## P2 · Revisión completa con el modo pruebas

@@ -56,6 +56,10 @@ var stat_missile_hits := 0
 var ammo_used: Dictionary = {}
 var ammo_frac := 0.0
 var active_ammo := "mk1"
+## Munición con la que salió la última andanada: la de enfriamiento (Mk-VI) cede a la de respaldo mientras se enfría.
+var firing_ammo := "mk1"
+var fallback_ammo := "mk1"
+var ammo_cd: Dictionary = {}
 var run_items: Dictionary = {}
 var items_used: Dictionary = {}
 var item_cd: Dictionary = {}
@@ -208,8 +212,11 @@ func _ready() -> void:
 	# Munición activa inicial: primer slot con munición disponible.
 	for e in GameState.current_loadout()["hotbar"]:
 		if e is Dictionary and e.get("type") == "ammo" and int(run_ammo.get(e["id"], 0)) > 0:
-			active_ammo = e["id"]
+			set_active_ammo(e["id"])
 			break
+	# Depuración: -- --sector --ammo=mk6 fija la munición inicial (si hay existencias).
+	if params.has("ammo") and GameData.AMMO.has(String(params["ammo"])) and int(run_ammo.get(String(params["ammo"]), 0)) > 0:
+		set_active_ammo(String(params["ammo"]))
 	Music.play(theme_id)
 	# Depuración: --pause abre el menú de pausa a los 3 s (para capturas).
 	if OS.get_cmdline_user_args().has("--pause"):
@@ -566,6 +573,8 @@ func _process(delta: float) -> void:
 		_update_aimtest(delta)
 	for k in item_cd.keys():
 		item_cd[k] = maxf(0.0, item_cd[k] - delta)
+	for k in ammo_cd.keys():
+		ammo_cd[k] = maxf(0.0, ammo_cd[k] - delta)
 	_separate_enemies()
 	_update_missiles(delta)
 	engage_t -= delta
@@ -899,7 +908,7 @@ func use_hotbar(i: int) -> void:
 			hud.toast("Sin %s" % GameData.AMMO[entry["id"]]["name"], 1.5, UiTheme.BAD)
 			hud.slot_feedback(i, false)
 			return
-		active_ammo = entry["id"]
+		set_active_ammo(entry["id"])
 		hud.slot_feedback(i, true)
 		Sfx.play("ui_select", null, -4.0)
 		return
@@ -967,26 +976,48 @@ func _update_mines() -> void:
 	ground.mines = mines
 
 
+## Elige munición; una con enfriamiento (Mk-VI) guarda la anterior como respaldo para disparar mientras se enfría.
+func set_active_ammo(id: String) -> void:
+	if float(GameData.AMMO[id].get("cd", 0.0)) <= 0.0:
+		fallback_ammo = id
+	elif float(GameData.AMMO[active_ammo].get("cd", 0.0)) <= 0.0:
+		fallback_ammo = active_ammo
+	active_ammo = id
+
+
+func ammo_cd_left(id: String) -> float:
+	return float(ammo_cd.get(id, 0.0))
+
+
 func consume_ammo(cost: float) -> bool:
 	if int(run_ammo.get(active_ammo, 0)) <= 0:
 		# Se agotó: volver a munición x1 si queda.
 		if active_ammo != "mk1" and int(run_ammo.get("mk1", 0)) > 0:
-			active_ammo = "mk1"
+			set_active_ammo("mk1")
 			hud.toast("Munición agotada: cambiando a Mk-I", 1.5, UiTheme.WARN)
 		else:
 			hud.toast("¡Sin munición!", 1.0, UiTheme.BAD)
 			return false
+	var id := active_ammo
+	if ammo_cd_left(id) > 0.0:
+		id = fallback_ammo if int(run_ammo.get(fallback_ammo, 0)) > 0 and ammo_cd_left(fallback_ammo) <= 0.0 else "mk1"
+		if int(run_ammo.get(id, 0)) <= 0:
+			return false
+	firing_ammo = id
+	var cd := float(GameData.AMMO[id].get("cd", 0.0))
+	if cd > 0.0:
+		ammo_cd[id] = cd
 	ammo_frac += cost
 	var whole := int(ammo_frac)
 	ammo_frac -= whole
 	if whole > 0:
-		run_ammo[active_ammo] = int(run_ammo[active_ammo]) - whole
-		ammo_used[active_ammo] = int(ammo_used.get(active_ammo, 0)) + whole
+		run_ammo[id] = int(run_ammo[id]) - whole
+		ammo_used[id] = int(ammo_used.get(id, 0)) + whole
 	return true
 
 
 func active_ammo_mult() -> float:
-	return float(GameData.AMMO[active_ammo]["mult"])
+	return float(GameData.AMMO[firing_ammo]["mult"])
 
 
 # --- Combate ------------------------------------------------------------------------

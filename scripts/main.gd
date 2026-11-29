@@ -36,10 +36,10 @@ func _ready() -> void:
 	elif autotest:
 		var p := {"level": 1, "seed": 12345, "demo": true, "biome": demo_biome}
 		for arg in OS.get_cmdline_user_args():
-			for k in ["level", "objective", "asc"]:
+			for k in ["level", "objective", "asc", "ammo"]:
 				if arg.begins_with("--%s=" % k):
 					var v := arg.get_slice("=", 1)
-					p[k] = v if k == "objective" else int(v)
+					p[k] = v if k in ["objective", "ammo"] else int(v)
 		goto_sector(p)
 	else:
 		goto_menu()

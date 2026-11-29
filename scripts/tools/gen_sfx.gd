@@ -96,6 +96,11 @@ func sounds() -> Dictionary:
 	for k in base.keys():
 		if k.begins_with("laser_l"):
 			base.erase(k)
+	# Los láseres por munición (laser_mk1…mk6) ya son grabaciones CC0 elegidas en la prueba de audio
+	# (docs/CREDITOS_AUDIO.md): el generador no los toca para no sobrescribirlos.
+	for k in base.keys():
+		if k.begins_with("laser_mk"):
+			base.erase(k)
 	return base
 
 

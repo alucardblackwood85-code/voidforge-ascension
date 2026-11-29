@@ -219,7 +219,7 @@ func _fire(delta: float) -> void:
 		# Como en DarkOrbit, el sonido lo marca la munición; el modelo de láser sólo cambia algo el tono
 		# (los más avanzados suenan un poco más graves).
 		var li := GameData.LASERS.keys().find(lasers[0]["id"])
-		Sfx.play("laser_" + sector.active_ammo, plane_pos, -2.0, 0.03, 1.06 - 0.012 * maxi(0, li))
+		Sfx.play("laser_" + sector.firing_ammo, plane_pos, -2.0, 0.03, 1.06 - 0.012 * maxi(0, li))
 
 
 func _shoot_laser(i: int, l: Dictionary) -> void:
@@ -278,9 +278,33 @@ func _shoot_laser(i: int, l: Dictionary) -> void:
 			# Twin Pulse: peor precisión a distancia (el segundo rayo falla más allá del 60% del alcance).
 			if def["effect"] == "twin" and s == 1 and dist > GameData.LASER_RANGE * 0.6:
 				shot_dmg = 0.0
-			sector.spawn_player_bolt(origin + off, target, shot_dmg, info)
+			var burst := int(GameData.AMMO[sector.firing_ammo].get("burst", 1))
+			if burst <= 1:
+				sector.spawn_player_bolt(origin + off, target, shot_dmg, info)
+			else:
+				# Ráfaga: el daño de la andanada se reparte en varios disparos muy seguidos.
+				_burst(i, off, target, shot_dmg / burst, info, burst)
 	if def["effect"] == "echo" and randf() < 0.15:
 		sector.spawn_player_bolt(origin, target, dmg, info)
+
+
+const BURST_GAP := 0.075   # segundos entre disparos de una ráfaga (coincide con el sonido de Mk-VI)
+
+
+func _burst(i: int, off: Vector2, tgt: Entity, dmg: float, info: Dictionary, n: int) -> void:
+	_burst_shot(i, off, tgt, dmg, info)
+	for k in range(1, n):
+		# Temporizador ligado a la nave: si la nave desaparece, la conexión se borra con ella.
+		get_tree().create_timer(BURST_GAP * k, false).timeout.connect(_burst_shot.bind(i, off, tgt, dmg, info))
+
+
+func _burst_shot(i: int, off: Vector2, tgt, dmg: float, info: Dictionary) -> void:
+	# Sin tipo: el objetivo puede haber desaparecido entre disparos de la ráfaga.
+	if not alive or not is_instance_valid(tgt) or not tgt.alive:
+		return
+	var side := (float(i) - (lasers.size() - 1) * 0.5) * 10.0
+	var origin := plane_pos + Vector2.from_angle(heading) * radius * 0.6 + Vector2.from_angle(heading + PI * 0.5) * side
+	sector.spawn_player_bolt(origin + off, tgt, dmg, info)
 
 
 func try_boost() -> void:
