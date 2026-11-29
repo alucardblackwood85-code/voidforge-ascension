@@ -20,6 +20,7 @@ var dragging := false
 var idle := 0.0
 var show_floor := true
 var zoom := 1.0
+var elev_deg := 26.0          # elevación de la cámara (90 = vista cenital, para generar miniaturas)
 ## Acabado por nave para los modelos con textura de Tripo: [metal, rugosidad, especular]. Por defecto metal
 ## satinado; las naves militares (pintura verde u ocre) van más mate para que no se pierda su color.
 const FINISH := {"kestrel_a1": [0.85, 0.55, 0.6], "raptor_v2": [0.85, 0.55, 0.6], "bulwark_t1": [0.4, 0.82, 0.35], "event_horizon": [0.3, 0.85, 0.25], "prospector_ix": [0.35, 0.85, 0.3]}
@@ -38,11 +39,12 @@ static func has_sheet(id: String) -> bool:
 	return ResourceLoader.exists("res://assets/sprites/hangar/%s.webp" % id)
 
 
-static func make(id: String, size: Vector2, p_zoom: float = 1.0) -> ShipSpin:
+static func make(id: String, size: Vector2, p_zoom: float = 1.0, p_elev: float = 26.0) -> ShipSpin:
 	var s := ShipSpin.new()
 	s.ship_id = id
 	s.custom_minimum_size = size
 	s.zoom = p_zoom
+	s.elev_deg = p_elev
 	if has_model(id):
 		s._build_3d()
 	elif has_sheet(id):
@@ -52,8 +54,13 @@ static func make(id: String, size: Vector2, p_zoom: float = 1.0) -> ShipSpin:
 	return s
 
 
-## Un fotograma suelto de la hoja (para iconos en tres cuartos).
+## Miniatura en tres cuartos para el hangar y la tienda: render del modelo 3D actual
+## (assets/sprites/hangar_icons/<id>.png, tools/ship_thumbs.gd --angle=225 --elev=26). Si no existe,
+## un fotograma de la hoja antigua o el sprite plano.
 static func frame_tex(id: String, frame: int) -> Texture2D:
+	var icon_path := "res://assets/sprites/hangar_icons/%s.png" % id
+	if ResourceLoader.exists(icon_path):
+		return load(icon_path)
 	if not has_sheet(id):
 		return W.icon("ship", id)
 	var sh: Texture2D = load("res://assets/sprites/hangar/%s.webp" % id)
@@ -104,10 +111,11 @@ func _build_3d_from(path: String) -> void:
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	cam.size = 2.9 / zoom
-	var elev := deg_to_rad(26.0)
+	var elev := deg_to_rad(elev_deg)
 	cam.position = Vector3(0.0, sin(elev), cos(elev)) * 6.0
 	vp.add_child(cam)
-	cam.look_at_from_position(cam.position, Vector3(0.0, -0.12, 0.0), Vector3.UP)
+	# En vista cenital el «arriba» de la cámara no puede ser el eje Y: se usa -Z (proa hacia arriba de la imagen).
+	cam.look_at_from_position(cam.position, Vector3(0.0, -0.12, 0.0), Vector3.UP if elev_deg < 80.0 else Vector3(0, 0, -1))
 	for l in [[Vector3(-35.0, -135.0, 0.0), 2.0], [Vector3(-60.0, 60.0, 0.0), 0.7], [Vector3(20.0, 180.0, 0.0), 0.9]]:
 		var d := DirectionalLight3D.new()
 		d.rotation_degrees = l[0]
