@@ -1,4 +1,4 @@
-name: Build & Deploy
+name: Build
 
 on:
   push:
@@ -7,11 +7,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -52,28 +50,35 @@ jobs:
       - name: Smoke test (sector demo)
         run: timeout 120 ~/godot/godot --headless --quit-after 900 -- --sector 2>&1 | tee run.log; ! grep -qE "SCRIPT ERROR|ERROR:.*\.gd" run.log
 
-      - name: Export Web
-        run: ls ~/.local/share/godot/export_templates/*/ | head; mkdir -p build/web && ~/godot/godot --headless --export-release "Web" build/web/index.html
-
+      # Juego de escritorio (PC/Mac, Steam más adelante): sin versión web.
       - name: Export Windows
-        run: mkdir -p build/windows && ~/godot/godot --headless --export-release "Windows Desktop" build/windows/VoidforgeAscension.exe
+        run: |
+          mkdir -p build/windows build/windows_pruebas
+          ~/godot/godot --headless --export-release "Windows Desktop" build/windows/VoidforgeAscension.exe
+          ~/godot/godot --headless --export-release "Windows Desktop (pruebas)" build/windows_pruebas/VoidforgeAscension_Pruebas.exe
+
+      - name: Export macOS
+        run: |
+          mkdir -p build/macos build/macos_pruebas
+          ~/godot/godot --headless --export-release "macOS" build/macos/VoidforgeAscension.zip
+          ~/godot/godot --headless --export-release "macOS (pruebas)" build/macos_pruebas/VoidforgeAscension_Pruebas.zip
 
       - uses: actions/upload-artifact@v4
         with:
           name: VoidforgeAscension-windows
           path: build/windows
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
-          path: build/web
+          name: VoidforgeAscension-windows-pruebas
+          path: build/windows_pruebas
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoidforgeAscension-macos
+          path: build/macos
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoidforgeAscension-macos-pruebas
+          path: build/macos_pruebas

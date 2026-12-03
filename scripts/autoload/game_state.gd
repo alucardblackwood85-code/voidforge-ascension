@@ -7,8 +7,8 @@ signal leveled_up(level: int)
 
 const SAVE_PATH := "user://voidforge_save.json"
 const PLAYTEST_SAVE_PATH := "user://voidforge_playtest.json"   # el playtest nunca toca la partida real
-## Modo pruebas (?dev=1 en la web o -- --dev en escritorio): todo desbloqueado y recursos infinitos,
-## en un guardado aparte que nunca toca la partida real. Quitar o desactivar antes de la versión de salida.
+## Modo pruebas (compilación «de pruebas» o -- --dev): todo desbloqueado y recursos infinitos, en un
+## guardado aparte que nunca toca la partida real. Las compilaciones normales (las de Steam) no lo incluyen.
 const DEV_SAVE_PATH := "user://voidforge_dev.json"
 const DEV_AMOUNT := 999_999_999
 var dev_mode := false
@@ -36,12 +36,8 @@ func _ready() -> void:
 
 
 func _dev_requested() -> bool:
-	if OS.get_cmdline_user_args().has("--dev"):
-		return true
-	if OS.has_feature("web"):
-		var q = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('dev') || ''", true)
-		return str(q) in ["1", "true", "si", "on"]
-	return false
+	# Compilaciones «de pruebas» (preset con la característica «dev») o -- --dev al lanzar desde el editor.
+	return OS.has_feature("dev") or OS.get_cmdline_user_args().has("--dev")
 
 
 ## Perfil de pruebas: todas las naves, el pet y los módulos desbloqueados, todos los mapas abiertos,

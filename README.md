@@ -3,13 +3,20 @@
 Shooter espacial isométrico 2D con progresión persistente, hecho en **Godot 4.7** (GDScript).
 Diseño completo en [`docs/GDD_VOIDFORGE_ASCENSION_v0_2_final.docx`](docs/GDD_VOIDFORGE_ASCENSION_v0_2_final.docx).
 
-▶ **Jugar en el navegador (también en el móvil):** https://alucardblackwood85-code.github.io/voidforge-ascension/
+Juego **de escritorio** para PC y Mac (publicación prevista en Steam). No hay versión web.
 
-🧪 **Modo pruebas** (todo desbloqueado y recursos infinitos, guardado aparte): añade `?dev=1` a la dirección.
+**Descargar para probar:** cada `push` a `main` compila el juego en GitHub Actions (pestaña *Actions* →
+última ejecución de *Build* → *Artifacts*):
+
+| Artefacto | Para |
+|---|---|
+| `VoidforgeAscension-macos` / `-windows` | Versión normal |
+| `VoidforgeAscension-macos-pruebas` / `-windows-pruebas` | 🧪 **Modo pruebas**: todo desbloqueado y recursos infinitos, con guardado aparte |
+
+En Mac, la app no está firmada por Apple: la primera vez ábrela con clic derecho → *Abrir* (o en
+*Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*).
+
 Hoja de ruta: [`docs/ROADMAP.md`](docs/ROADMAP.md).
-
-Cada `push` a `main` compila automáticamente la versión web (GitHub Pages) y una build de Windows
-(descargable como artefacto en la pestaña *Actions*).
 
 ## Controles (mouse-first, GDD §4.2)
 | Acción | Control |

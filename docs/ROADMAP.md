@@ -3,8 +3,8 @@
 Orden por prioridad. Se actualiza en cada entrega (✅ hecho · 🔧 en curso · ⏳ pendiente).
 
 ## P0 · Desbloqueos para poder probar y ajustes del último playtest
-- ✅ **Modo pruebas**: abrir el juego con `?dev=1` en la web
-  (https://alucardblackwood85-code.github.io/voidforge-ascension/?dev=1) o con `-- --dev` en escritorio.
+- ✅ **Modo pruebas**: compilaciones «de pruebas» de Windows y macOS (artefactos de GitHub Actions), o
+  `-- --dev` al lanzar desde el editor.
   Las 25 naves, el pet y los módulos desbloqueados, todos los mapas abiertos, nivel máximo, un ejemplar de cada
   láser, generador y láser de pet, y créditos, Nexo, sellos, materiales, munición, misiles y consumibles infinitos
   (comprar y fabricar no descuenta). Usa un guardado aparte: la partida normal no se toca.
@@ -50,7 +50,10 @@ y ondas de sierra/cuadrada, que es justo lo que suena a consola antigua.
 - ⏳ Revisar la variedad de objetivos con el mapa nuevo.
 
 ## P5 · Preparar la versión de salida
-- ⏳ Quitar o desactivar el modo pruebas en la build pública.
-- ⏳ Alcance final, plataformas (Web y Windows ya compilan; Mac opcional) y revisión de licencias de arte y audio.
+- ✅ El modo pruebas solo va en las compilaciones «de pruebas»; las normales (las de Steam) no lo incluyen.
+- ✅ Plataforma: juego de escritorio instalable (Windows y macOS universal), sin versión web; renderizador
+  Forward+ y sin límite de 60 fps (vsync).
+- ⏳ Integración con Steam (GodotSteam: logros, guardado en la nube), Linux/Steam Deck si se quiere.
+- ⏳ Alcance final y revisión de licencias de arte y audio.
 - ⏳ Actualizar `docs/DEVLOG.md` (se quedó en la v0.4.0).
 - ⏳ Servidor online / guardado en la nube (GDD §20.2), si entra en la versión de salida.
