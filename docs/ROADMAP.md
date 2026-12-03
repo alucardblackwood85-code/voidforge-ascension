@@ -1,59 +1,72 @@
 # Hoja de ruta hacia la versión de salida
 
-Orden por prioridad. Se actualiza en cada entrega (✅ hecho · 🔧 en curso · ⏳ pendiente).
+Juego de escritorio (Windows y macOS, Steam más adelante). Estado: ✅ hecho · 🔧 en curso · ⏳ pendiente.
+Los **modelos 3D de naves** quedan fuera hasta el **15 de diciembre** (presupuesto de Tripo); todo lo de
+abajo hasta esa fecha no gasta créditos.
 
-## P0 · Desbloqueos para poder probar y ajustes del último playtest
-- ✅ **Modo pruebas**: compilaciones «de pruebas» de Windows y macOS (artefactos de GitHub Actions), o
-  `-- --dev` al lanzar desde el editor.
-  Las 25 naves, el pet y los módulos desbloqueados, todos los mapas abiertos, nivel máximo, un ejemplar de cada
-  láser, generador y láser de pet, y créditos, Nexo, sellos, materiales, munición, misiles y consumibles infinitos
-  (comprar y fabricar no descuenta). Usa un guardado aparte: la partida normal no se toca.
-  Se ve el aviso «MODO PRUEBAS» abajo en el centro.
-- ✅ **Mapas a la mitad**: superficie x4 respecto a la v1 (antes x8). Mismo número de zonas de aliens, así que
-  hay menos recorrido vacío entre combates.
-- ✅ **Minimapa** estilo MMO de naves: rectangular en vista cenital, con el mapa entero ocupando el recuadro,
-  coordenadas de la nave en la cabecera y ejes X/Y que se cruzan en ella.
-  El mapa táctico (Tab) usa el mismo estilo.
+---
 
-## P1 · Rediseño del sonido (quitar la sensación arcade de 8/16 bits)
-Hoy los 50+ efectos salen de un sintetizador propio (`scripts/tools/gen_sfx.gd`): barridos de tono, arpegios
-y ondas de sierra/cuadrada, que es justo lo que suena a consola antigua.
-1. ✅ Origen: bibliotecas gratuitas con licencia comercial (Kenney y Theremin Lasers, CC0), con capas
-   propias o de IA más adelante si hace falta diferenciarlos. Opciones evaluadas:
-   - **Bibliotecas con licencia comercial** (grabaciones y diseño profesional; p. ej. Sonniss GDC, Kenney CC0).
-   - **Generación con IA** de efectos de sonido con licencia comercial (necesita clave de API).
-   - Mezcla de ambas, con capas propias para que no suenen genéricos.
-2. ⏳ Primero lo que más se oye en movimiento: impulso/salto (`boost`), habilidad de nave (`ability`),
-   salto de extracción (`warp`), habilidad del dron.
-3. ⏳ Recompensas e interfaz: quitar los arpegios tipo «nivel superado» (`objective`, `jackpot`, `pickup_rare`,
-   `ui_*`, `craft`) por sonidos de cabina y holograma.
-4. 🔧 Combate:
-   - ✅ Láseres por munición Mk-I…VI con grabaciones CC0 elegidas en la prueba de audio
-     (créditos en `docs/CREDITOS_AUDIO.md`).
-   - ✅ Mk-VI pasa a ser **Ráfaga**: tres disparos seguidos con daño x6 y 3 s de enfriamiento; mientras se
-     enfría la nave dispara con la munición anterior. Sonido de ráfaga (Hyper 4 repetido 3 veces).
-   - ⏳ Misiles: lanzamiento e impacto (candidatos en la prueba de audio).
-   - ⏳ Disparos enemigos por facción, impactos y explosiones.
-5. ⏳ Revisar mezcla y volúmenes por bus, y que la música (OGG) case con los efectos nuevos.
+## Fase 1 · Auditoría de texturas, una por una (3–6 dic)
+Al ser de escritorio, el juego se ve a 1080p, 1440p o 4K y con zoom de hasta x1,4: muchas texturas se
+estiran más del doble. Inventario actual (sin contar los modelos del hangar):
 
-## P2 · Revisión completa con el modo pruebas
-- ⏳ Probar las habilidades de las 25 naves, todos los láseres, generadores, módulos, pet y misiles.
-- ⏳ Apuntar fallos y desequilibrios por nave (lista de bugs en este documento o en Issues de GitHub).
-- ⏳ Ritmo del sector con el mapa x4: tiempo por incursión, recompensas y si se echa en falta la alerta/oleadas.
+| Grupo | Archivos | Resolución actual | Se ve en pantalla (1440p, zoom máx.) | Original guardado | Diagnóstico |
+|---|---|---|---|---|---|
+| Fondos de bioma | 13 | 1536×1024 | pantalla completa (2560×1440 o más) | 1536×1024 | ⚠️ se estiran x1,7–2,5: **rehacer o ampliar a 4K** |
+| Hojas de combate: enemigos | 50 | 192 px por vista, 32 vistas | ~350–470 px | modelos en el PC (no en el repo) | ⚠️ borrosas: **re-renderizar a 384–512 px** |
+| Hojas de combate: dron | 5 | 192 px por vista | ~250 px | modelos en el PC | ⚠️ re-renderizar |
+| Iconos de interfaz (láseres, munición, materiales…) | 99 | 256×256 | 64–200 px | **1024×1024** | ✅ válidos; subir a 512 desde el original (gratis) |
+| Sprites planos (obstáculos, botín, enemigos, dron) | 79 | 256×256 | 100–300 px | **1024×1024** | ⚠️ subir a 512 desde el original (gratis) |
+| Efectos (fx) | 3 | 256×256 | variable | 1024×1024 | revisar uno a uno |
+| Naves (sprites, iconos, hojas de combate) | 25 | 192–256 px | — | — | ⏸️ **después del 15 dic**, junto con los modelos nuevos |
 
-## P3 · Arte pendiente
-- ⏳ Rediseño de naves: hechas 7 de 25 (Kestrel A1, Raptor V2, Bulwark T1, Event Horizon, Titan B1,
-  Prospector IX, Needle S). Faltan 18, con el mismo flujo (sprite → Tripo → sprite de juego y hoja de combate).
+Pasos:
+1. ⏳ **Página de revisión**: cada textura en grande, con su resolución, cuánto se estira en pantalla y botones
+   «bien / mejorar / rehacer» y una nota. Las elecciones se guardan y Claude las lee para el lote de mejoras.
+2. ⏳ **Ajustes de importación** (gratis, sin tocar el arte): mipmaps y filtro con mipmaps en sprites y hojas,
+   para que no parpadeen al alejar el zoom; compresión sin pérdida donde hoy se ven artefactos.
+3. ⏳ Decidir, con la revisión, qué se amplía con IA (reescalado) y qué se regenera.
 
-## P4 · Contenido del MVP (GDD §22.1)
-- ⏳ Jefes con mecánicas propias por bioma.
-- ⏳ Revisar la variedad de objetivos con el mapa nuevo.
+## Fase 2 · Mejora de texturas (6–14 dic)
+1. ⏳ **Lote gratis**: iconos y sprites planos a 512 px desde los originales de 1024 guardados en `assets/source`.
+2. ⏳ **Fondos a 4K** (3840×2560): reescalado con IA de los 13 fondos o regeneración de los que la revisión
+   marque como flojos, con capa de estrellas y parallax a resolución nativa.
+3. ⏳ **Enemigos y dron**: re-renderizar las hojas de combate a 384–512 px y 64 vistas (giro más suave),
+   con los modelos 3D que hay en el PC (`build/3d_models`, fuera del repositorio): hace falta subirlos o
+   lanzar el render allí.
+4. ⏳ Comparativa antes/después en el juego (capturas a 1440p) y ajuste del tamaño final de la compilación.
 
-## P5 · Preparar la versión de salida
-- ✅ El modo pruebas solo va en las compilaciones «de pruebas»; las normales (las de Steam) no lo incluyen.
-- ✅ Plataforma: juego de escritorio instalable (Windows y macOS universal), sin versión web; renderizador
-  Forward+ y sin límite de 60 fps (vsync).
-- ⏳ Integración con Steam (GodotSteam: logros, guardado en la nube), Linux/Steam Deck si se quiere.
-- ⏳ Alcance final y revisión de licencias de arte y audio.
-- ⏳ Actualizar `docs/DEVLOG.md` (se quedó en la v0.4.0).
-- ⏳ Servidor online / guardado en la nube (GDD §20.2), si entra en la versión de salida.
+## Fase 3 · Sonido, segunda parte (8–14 dic, en paralelo)
+- ⏳ Misiles: lanzamiento e impacto (candidatos ya en la prueba de audio).
+- ⏳ Impulso, habilidad de nave, salto de extracción y habilidad del dron.
+- ⏳ Disparos enemigos por facción, impactos y explosiones.
+- ⏳ Recompensas e interfaz sin arpegios de «nivel superado».
+- ⏳ Mezcla final por buses y con la música.
+
+## Fase 4 · Calidad de escritorio (10–14 dic)
+- ⏳ Menú de gráficos: resolución, pantalla completa o ventana, vsync, límite de fps y escala de interfaz.
+- ⏳ Efectos que permite Forward+: brillo real (glow) en láseres, explosiones y toberas; HDR.
+- ⏳ Rendimiento medido en el Mac (M6) y en un PC de gama media.
+
+## Fase 5 · Revisión con el modo pruebas y salud del código (continuo)
+- ⏳ Probar las habilidades de las 25 naves, láseres, generadores, módulos, pet y misiles; lista de fallos.
+- ⏳ Ritmo del sector con el mapa x4: tiempo por incursión y recompensas.
+- ⏳ Dividir `scripts/sector/sector.gd` (más de 2.100 líneas) y añadir pruebas de economía y combate.
+
+---
+
+## Desde el 15 de diciembre
+- ⏳ **Naves**: rediseño de las 18 que faltan (sprite → Tripo → sprite de juego, hoja de combate, hangar),
+  ya con el estándar nuevo de la Fase 2 (384–512 px y 64 vistas). Unos 50–60 créditos de Tripo por nave.
+- ⏳ Jefes con mecánicas propias por bioma y revisión de la variedad de objetivos.
+- ⏳ Integración con Steam (GodotSteam: logros, guardado en la nube); Linux/Steam Deck si se quiere.
+- ⏳ Alcance final, licencias de arte y audio, y `docs/DEVLOG.md` al día.
+
+---
+
+## Hecho
+- ✅ Modo pruebas en compilaciones «de pruebas» (todo desbloqueado, recursos infinitos, guardado aparte).
+- ✅ Mapas a la mitad (superficie x4) y minimapa rectangular con coordenadas y ejes.
+- ✅ Láseres Mk-I…VI con sonidos CC0 y Mk-VI convertida en Ráfaga (créditos en `docs/CREDITOS_AUDIO.md`).
+- ✅ Miniaturas de naves sacadas del modelo 3D actual (`tools/ship_thumbs`).
+- ✅ Juego de escritorio: Windows y macOS universal, renderizador Forward+, vsync sin límite de 60 fps.
