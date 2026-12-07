@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/vacio_abismo.png-19ce1e7456e2b12eb9cc9767fdcf
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.8
 compress/uastc_level=0

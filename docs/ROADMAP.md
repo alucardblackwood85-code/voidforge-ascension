@@ -21,10 +21,11 @@ estiran más del doble. Inventario actual (sin contar los modelos del hangar):
 | Naves (sprites, iconos, hojas de combate) | 25 | 192–256 px | — | — | ⏸️ **después del 15 dic**, junto con los modelos nuevos |
 
 Pasos:
-1. ⏳ **Página de revisión**: cada textura en grande, con su resolución, cuánto se estira en pantalla y botones
+1. ✅ **Página de revisión**: cada textura en grande, con su resolución, cuánto se estira en pantalla y botones
    «bien / mejorar / rehacer» y una nota. Las elecciones se guardan y Claude las lee para el lote de mejoras.
-2. ⏳ **Ajustes de importación** (gratis, sin tocar el arte): mipmaps y filtro con mipmaps en sprites y hojas,
-   para que no parpadeen al alejar el zoom; compresión sin pérdida donde hoy se ven artefactos.
+2. ✅ **Ajustes de importación** (gratis, sin tocar el arte): mipmaps en iconos, sprites, hojas de combate y
+   efectos, filtro con mipmaps por defecto en todo el juego, y hojas de combate y fondos sin pérdida (antes WebP
+   al 70 %). Iconos y naves ya no se ven granulados al reducirse. La compilación pasa de ~268 a ~349 MB.
 3. ⏳ Decidir, con la revisión, qué se amplía con IA (reescalado) y qué se regenera.
 
 ## Fase 2 · Mejora de texturas (6–14 dic)
