@@ -30,8 +30,9 @@ Pasos:
 
 ## Fase 2 · Mejora de texturas (6–14 dic)
 1. ⏳ **Lote gratis**: iconos y sprites planos a 512 px desde los originales de 1024 guardados en `assets/source`.
-2. ⏳ **Fondos a 4K** (3840×2560): reescalado con IA de los 13 fondos o regeneración de los que la revisión
-   marque como flojos, con capa de estrellas y parallax a resolución nativa.
+2. ✅ **Fondos a 4K** (3840×2560): los 13 ampliados con Real-ESRGAN x4plus (IA local, sin grano ni artefactos
+   de compresión), en WebP de alta calidad (≈0,2–0,6 MB cada uno); originales de 1536 en
+   `assets/source/backgrounds`. El paralaje no cambia de velocidad.
 3. ⏳ **Enemigos y dron**: re-renderizar las hojas de combate a 384–512 px y 64 vistas (giro más suave),
    con los modelos 3D que hay en el PC (`build/3d_models`, fuera del repositorio): hace falta subirlos o
    lanzar el render allí.

@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dq3yc10vp13f4"
-path="res://.godot/imported/prismaticos_catedral.png-8294dca63ab55d4c931752c703553955.ctex"
+uid="uid://cnh2q6nt7um1d"
+path="res://.godot/imported/ferron.webp-7d01ec0f38d9c1172b478870b44e9ef0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/prismaticos_catedral.png"
-dest_files=["res://.godot/imported/prismaticos_catedral.png-8294dca63ab55d4c931752c703553955.ctex"]
+source_file="res://assets/backgrounds/ferron.webp"
+dest_files=["res://.godot/imported/ferron.webp-7d01ec0f38d9c1172b478870b44e9ef0.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

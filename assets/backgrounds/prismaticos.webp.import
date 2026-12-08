@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d52gfur6f3bl"
-path="res://.godot/imported/leviatan.png-36f5f6d9e736a34293d460284198f670.ctex"
+uid="uid://daa7rjsl5dpep"
+path="res://.godot/imported/prismaticos.webp-1e26c9aa83ebd904d97b462ccbabfd72.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/leviatan.png"
-dest_files=["res://.godot/imported/leviatan.png-36f5f6d9e736a34293d460284198f670.ctex"]
+source_file="res://assets/backgrounds/prismaticos.webp"
+dest_files=["res://.godot/imported/prismaticos.webp-1e26c9aa83ebd904d97b462ccbabfd72.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

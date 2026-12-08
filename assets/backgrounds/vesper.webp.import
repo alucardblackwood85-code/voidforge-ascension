@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qoamygx52pcy"
-path="res://.godot/imported/vesper_colmena.png-e187d659dc3d644248db247f1ea07b87.ctex"
+uid="uid://bfg5sff0xpsdk"
+path="res://.godot/imported/vesper.webp-f5779a11083193f2a8de8be442d0c21a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/vesper_colmena.png"
-dest_files=["res://.godot/imported/vesper_colmena.png-e187d659dc3d644248db247f1ea07b87.ctex"]
+source_file="res://assets/backgrounds/vesper.webp"
+dest_files=["res://.godot/imported/vesper.webp-f5779a11083193f2a8de8be442d0c21a.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

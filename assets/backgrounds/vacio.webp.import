@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://u0eeslfykvfv"
-path="res://.godot/imported/prismaticos.png-47858e2637f21a7873d510935f7844ed.ctex"
+uid="uid://bnn5i8o462dgs"
+path="res://.godot/imported/vacio.webp-9e879c3da6a895fdd3b208b07ce2ee73.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/prismaticos.png"
-dest_files=["res://.godot/imported/prismaticos.png-47858e2637f21a7873d510935f7844ed.ctex"]
+source_file="res://assets/backgrounds/vacio.webp"
+dest_files=["res://.godot/imported/vacio.webp-9e879c3da6a895fdd3b208b07ce2ee73.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

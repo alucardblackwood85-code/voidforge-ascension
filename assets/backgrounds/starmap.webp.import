@@ -2,28 +2,28 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cm1rkux1pseoc"
-path="res://.godot/imported/ferron_forja.png-f5a04db271d22d8c5e546d5cd827c1b1.ctex"
+uid="uid://bqgqvhhivqvau"
+path="res://.godot/imported/starmap.webp-b402d84e2077b9e5574622943c03b08c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/ferron_forja.png"
-dest_files=["res://.godot/imported/ferron_forja.png-f5a04db271d22d8c5e546d5cd827c1b1.ctex"]
+source_file="res://assets/backgrounds/starmap.webp"
+dest_files=["res://.godot/imported/starmap.webp-b402d84e2077b9e5574622943c03b08c.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.8
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
