@@ -128,9 +128,9 @@ func _view(id: String) -> Control:
 	var stack := Control.new()
 	stack.clip_contents = true
 	p.add_child(stack)
-	if ResourceLoader.exists("res://assets/backgrounds/hangar.png"):
+	if SpriteLib.bg_path("hangar") != "":
 		var bg := TextureRect.new()
-		bg.texture = load("res://assets/backgrounds/hangar.png")
+		bg.texture = load(SpriteLib.bg_path("hangar"))
 		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		bg.set_anchors_preset(Control.PRESET_FULL_RECT)

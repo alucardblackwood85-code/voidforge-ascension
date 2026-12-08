@@ -24,6 +24,21 @@ static func draw(ci: CanvasItem, tex: Texture2D, radius: float, angle: float, h:
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+## Ruta del fondo <nombre> en assets/backgrounds: WebP a 4K (escritorio) o PNG antiguo; "" si no existe.
+static func bg_path(name: String) -> String:
+	for ext in ["webp", "png"]:
+		var p := "res://assets/backgrounds/%s.%s" % [name, ext]
+		if ResourceLoader.exists(p):
+			return p
+	return ""
+
+
+## Fondo de un mapa: el suyo propio o, si no tiene, el de su facción ("" si ninguno existe).
+static func bg_path_for(own: String, fallback: String) -> String:
+	var p := bg_path(own)
+	return p if p != "" else bg_path(fallback)
+
+
 ## Icono de interfaz: res://assets/ui/<grupo>/<id>.png (o null si aún no existe).
 static func get_icon(group: String, id: String) -> Texture2D:
 	var key := "ui/" + group + "/" + id

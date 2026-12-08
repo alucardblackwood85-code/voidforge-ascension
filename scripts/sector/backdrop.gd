@@ -1,7 +1,7 @@
 class_name Backdrop
 extends Node2D
 ## Fondo espacial por bioma con parallax (19.1: alto detalle, contraste reducido).
-## Capa 1: imagen del bioma (assets/backgrounds/<bioma>.png) repetida en espejo para ocultar costuras.
+## Capa 1: imagen del bioma (assets/backgrounds/<bioma>.webp, 4K) repetida en espejo para ocultar costuras.
 ## Capas 2-3: estrellas a distintas profundidades.
 
 const BG_PARALLAX := 0.04
@@ -16,10 +16,8 @@ func _ready() -> void:
 	z_index = -20
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 	# Fondo propio del mapa si lo tiene; si no, el de su facción.
-	var path := "res://assets/backgrounds/%s.png" % sector.biome_id
-	if not ResourceLoader.exists(path):
-		path = "res://assets/backgrounds/%s.png" % sector.theme_id
-	if ResourceLoader.exists(path):
+	var path := SpriteLib.bg_path_for(sector.biome_id, sector.theme_id)
+	if path != "":
 		tex = load(path)
 	var r := RandomNumberGenerator.new()
 	r.seed = 99
@@ -49,7 +47,8 @@ func _draw() -> void:
 		var region_size := Vector2(ts.x * 0.85, ts.x * 0.85 / aspect)
 		if region_size.y > ts.y * 0.85:
 			region_size = Vector2(ts.y * 0.85 * aspect, ts.y * 0.85)
-		var offset := ts * 0.5 + cam * BG_PARALLAX * 0.25
+		# El desplazamiento se mide en píxeles de una imagen de 1536 de ancho: igual de lento a cualquier resolución.
+		var offset := ts * 0.5 + cam * BG_PARALLAX * 0.25 * (ts.x / 1536.0)
 		draw_texture_rect_region(tex, rect, Rect2(offset - region_size * 0.5, region_size), Color(1, 1, 1, 0.9))
 	for s in stars:
 		var p: Vector2 = s["p"] * span - cam * s["d"]

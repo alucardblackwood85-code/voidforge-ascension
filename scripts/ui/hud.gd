@@ -329,10 +329,8 @@ var _mm_off := Vector2.ZERO
 
 func _mm_texture() -> Texture2D:
 	if _mm_tex == null:
-		var path := "res://assets/backgrounds/%s.png" % sector.biome_id
-		if not ResourceLoader.exists(path):
-			path = "res://assets/backgrounds/%s.png" % sector.theme_id
-		if ResourceLoader.exists(path):
+		var path := SpriteLib.bg_path_for(sector.biome_id, sector.theme_id)
+		if path != "":
 			_mm_tex = load(path)
 	return _mm_tex
 

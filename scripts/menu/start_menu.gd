@@ -29,9 +29,9 @@ func _ready() -> void:
 	bg_col.color = UiTheme.BG
 	bg_col.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg_col)
-	if ResourceLoader.exists("res://assets/backgrounds/menu.png"):
+	if SpriteLib.bg_path("menu") != "":
 		var bg := TextureRect.new()
-		bg.texture = load("res://assets/backgrounds/menu.png")
+		bg.texture = load(SpriteLib.bg_path("menu"))
 		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		bg.set_anchors_preset(Control.PRESET_FULL_RECT)

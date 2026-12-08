@@ -18,7 +18,7 @@ func _ready() -> void:
 		if a.begins_with("--only="):
 			ids = a.get_slice("=", 1).split(",")
 	var bg := TextureRect.new()
-	bg.texture = load("res://assets/backgrounds/hangar.png")
+	bg.texture = load(SpriteLib.bg_path("hangar"))
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED

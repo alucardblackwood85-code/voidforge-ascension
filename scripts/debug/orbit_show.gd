@@ -52,7 +52,7 @@ func _ready() -> void:
 		if SpriteLib.has_frames("ships", id):
 			ids.append(id)
 	var bg := TextureRect.new()
-	bg.texture = load("res://assets/backgrounds/ferron.png") if ResourceLoader.exists("res://assets/backgrounds/ferron.png") else null
+	bg.texture = load(SpriteLib.bg_path("ferron")) if SpriteLib.bg_path("ferron") != "" else null
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.size = Vector2(2400, 1500)
