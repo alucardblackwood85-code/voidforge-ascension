@@ -11,6 +11,12 @@
     font-weight: 200 700;
     font-display: block;
   }
+  @font-face {
+    font-family: 'Michroma';
+    src: url('fonts/michroma-latin.woff2') format('woff2');
+    font-weight: 400;
+    font-display: block;
+  }
   :root {
     --accent: 30, 143, 255;
     --clock-scale: 1;
@@ -35,49 +41,52 @@
   /* ---------- Reloj ---------- */
   #clock {
     position: fixed;
-    font-family: 'Oswald', 'Bahnschrift', 'Arial Narrow', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: calc(min(1.6vh, 0.9vw) * var(--clock-scale));
+    font-family: 'Michroma', 'Oswald', 'Bahnschrift', sans-serif;
     color: #fff;
     pointer-events: none;
     user-select: none;
     z-index: 2;
   }
-  #clock.pos-topright { top: 5vh; right: 3.5vw; text-align: right; }
-  #clock.pos-topleft { top: 5vh; left: 3.5vw; text-align: left; }
-  #clock.pos-topcenter { top: 4vh; left: 50%; transform: translateX(-50%); text-align: center; }
-  #clock.pos-bottomright { bottom: 8vh; right: 3.5vw; text-align: right; }
-  #clock.pos-bottomleft { bottom: 8vh; left: 3.5vw; text-align: left; }
+  #clock.pos-topright { top: 5vh; right: 3.5vw; }
+  #clock.pos-topleft { top: 5vh; left: 3.5vw; }
+  #clock.pos-topcenter { top: 4vh; left: 50%; transform: translateX(-50%); }
+  #clock.pos-bottomright { bottom: 8vh; right: 3.5vw; }
+  #clock.pos-bottomleft { bottom: 8vh; left: 3.5vw; }
   #clock .time {
-    font-weight: 600;
-    font-size: calc(min(10vh, 5.6vw) * var(--clock-scale));
-    line-height: 0.95;
-    letter-spacing: 0.01em;
+    font-weight: 400;
+    font-size: calc(min(7.5vh, 4.2vw) * var(--clock-scale));
+    line-height: 1;
+    letter-spacing: 0.02em;
     white-space: nowrap;
     text-shadow: 0 0 0.25em rgba(var(--accent), 0.75), 0 0 0.04em rgba(var(--accent), 1), 0 0.04em 0.12em rgba(0, 0, 0, 0.9);
   }
   #clock .sec {
-    font-size: 0.42em;
-    font-weight: 400;
-    margin-left: 0.12em;
+    font-size: 0.4em;
+    margin-left: 0.15em;
     opacity: 0.85;
   }
   #clock .ampm {
-    font-size: 0.3em;
-    font-weight: 500;
-    margin-left: 0.25em;
-    letter-spacing: 0.06em;
+    font-size: 0.28em;
+    margin-left: 0.3em;
+    letter-spacing: 0.04em;
     opacity: 0.9;
   }
+  /* día y fecha al lado de la hora, separados por una línea de color */
   #clock .date {
-    display: inline-block;
-    font-weight: 400;
+    display: flex;
+    flex-direction: column;
     font-size: calc(min(2.1vh, 1.18vw) * var(--clock-scale));
-    letter-spacing: 0.3em;
+    line-height: 1.6;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.85);
-    margin-top: 0.55em;
-    padding-top: 0.5em;
-    border-top: 2px solid rgba(var(--accent), 0.85);
-    box-shadow: 0 -6px 12px -8px rgba(var(--accent), 0.9);
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.88);
+    padding: 0.25em 0 0.25em 1.1em;
+    border-left: 2px solid rgba(var(--accent), 0.85);
+    box-shadow: -6px 0 12px -8px rgba(var(--accent), 0.9);
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   }
 
@@ -151,9 +160,9 @@
 </head>
 <body>
 <canvas id="scene"></canvas>
-<div id="clock" class="pos-topright">
+<div id="clock" class="pos-topcenter">
   <div class="time"><span class="hm"></span><span class="sec"></span><span class="ampm"></span></div>
-  <div class="date"></div>
+  <div class="date"><span class="day"></span><span class="dm"></span></div>
 </div>
 <div id="quote" class="hidden"><span class="qtext"></span></div>
 <div id="hint">Vista previa · haz clic o arrastra un archivo de audio para probar con tu música</div>

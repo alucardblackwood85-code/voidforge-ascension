@@ -19,7 +19,9 @@ cambian solas y fondos animados.
   10. **Órbita de partículas**: partículas que giran alrededor del logo en cuatro órbitas.
 - **Fondos animados**: nebulosa de colores, luces de escenario, rejilla retro o luces desenfocadas (bokeh),
   todos reaccionan a la música. También puedes dejarlo liso o poner una imagen tuya.
-- **Reloj** con fecha en español, en formato 12 o 24 horas, con o sin segundos, en 5 posiciones.
+- **Reloj** arriba al centro con tipografía Michroma: la hora grande y, al lado, el día y la fecha en
+  español separados por una línea de color. Formato 12 o 24 horas, con o sin segundos, 5 posiciones y
+  tamaño ajustable (130 % por defecto).
 - **Frases motivadoras**: 152 frases que rotan solas (cada 5 minutos por defecto, configurable de 1 a 30)
   con una transición suave, sin repetirse hasta haberlas mostrado todas.
 - **Colores que cambian poco a poco** en un degradado suave (mezclados en OKLab para que no haya saltos ni
@@ -100,7 +102,7 @@ para probarlo con una canción. También acepta opciones en la URL, por ejemplo
 | `js/quotes.js` | Las frases motivadoras |
 | `js/silhouette.js` | Contorno de la silueta del logo a 11 separaciones (lo genera `tools/silhouette_contours.py`) |
 | `assets/logo.png` | Logo con el fondo negro quitado (transparente, conserva el brillo exterior) |
-| `fonts/` | Tipografía Oswald del reloj y las frases (licencia SIL Open Font License, en `fonts/OFL.txt`) |
+| `fonts/` | Tipografías Michroma (reloj) y Oswald (frases), con licencia SIL Open Font License (`fonts/OFL.txt`) |
 | `preview.jpg` | Miniatura que muestra Wallpaper Engine |
 
 Las 10 versiones se generan con `tools/build_variants.py` a partir de `tools/variants.json` (carpeta

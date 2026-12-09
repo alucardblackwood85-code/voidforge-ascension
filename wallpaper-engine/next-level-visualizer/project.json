@@ -243,8 +243,12 @@
 				"order": 18,
 				"text": "Posición del reloj",
 				"type": "combo",
-				"value": "topright",
+				"value": "topcenter",
 				"options": [
+					{
+						"label": "Arriba al centro",
+						"value": "topcenter"
+					},
 					{
 						"label": "Arriba a la derecha",
 						"value": "topright"
@@ -252,10 +256,6 @@
 					{
 						"label": "Arriba a la izquierda",
 						"value": "topleft"
-					},
-					{
-						"label": "Arriba al centro",
-						"value": "topcenter"
 					},
 					{
 						"label": "Abajo a la derecha",
@@ -274,7 +274,7 @@
 				"type": "slider",
 				"min": 40,
 				"max": 200,
-				"value": 100,
+				"value": 130,
 				"fraction": false,
 				"editable": true,
 				"condition": "clock.value == true"

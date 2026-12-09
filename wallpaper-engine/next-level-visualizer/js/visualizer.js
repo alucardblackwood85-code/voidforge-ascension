@@ -94,8 +94,8 @@
     clockformat: '12',
     clockseconds: false,
     clockdate: true,
-    clockpos: 'topright',
-    clocksize: 100,
+    clockpos: 'topcenter',
+    clocksize: 130,
     quotes: true,
     quoteinterval: 5,
     quotepos: 'auto',
@@ -159,7 +159,8 @@
   let colorPhase = 0, cycleMode = true, accent = [0.12, 0.56, 1.0];
   let paused = false, fpsLimit = 0, lastFrame = 0;
   let modeReady = ''; // estilo ya inicializado (evita chispas antes del primer fotograma)
-  let clockTop = 0, clockBottom = 0; // franja ocupada por el reloj (px del lienzo) para no taparlo
+  let clockBox = null;       // rectángulo del reloj (px del lienzo) para no taparlo
+  let quoteForceTop = false; // la frase no cabe junto al reloj: pasa arriba
   const sparks = [];
   let dust = [];
 
@@ -1118,7 +1119,13 @@
       }
     },
     geom(S) {
-      const half = Math.max(H * 0.18, Math.min(H * 0.37, cy - clockTop - H * 0.03, H - clockBottom - H * 0.03 - cy));
+      // si el reloj queda encima o debajo de las columnas, se acortan para no taparlo
+      let top = 0, bot = 0;
+      const reach = sw * pulseK + W * 0.02;
+      if (clockBox && (clockBox.x0 < cx - reach || clockBox.x1 > cx + reach)) {
+        if (clockBox.y1 < cy) top = clockBox.y1; else bot = H - clockBox.y0;
+      }
+      const half = Math.max(H * 0.18, Math.min(H * 0.37, cy - top - H * 0.03, H - bot - H * 0.03 - cy));
       const R = this.R, span = half * 2, rowH = span / R, bh = rowH * 0.62;
       const outer = W * 0.025, inner = sw * S + W * 0.02, L = Math.max(10, cx - inner - outer);
       const segW = Math.max(4 * dpr, bh * 1.35), gap = Math.max(2 * dpr, bh * 0.38);
@@ -1523,6 +1530,7 @@
   const clockEl = document.getElementById('clock');
   const clockHM = clockEl.querySelector('.hm'), clockSec = clockEl.querySelector('.sec');
   const clockAmPm = clockEl.querySelector('.ampm'), clockDate = clockEl.querySelector('.date');
+  const clockDay = clockDate.querySelector('.day'), clockDM = clockDate.querySelector('.dm');
   const quoteEl = document.getElementById('quote'), quoteText = quoteEl.querySelector('.qtext');
   const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -1538,14 +1546,16 @@
     if (cfg.clockformat === '12') { ampm = h < 12 ? 'a. m.' : 'p. m.'; h = h % 12 || 12; }
     const hm = (cfg.clockformat === '12' ? String(h) : String(h).padStart(2, '0')) + ':' + String(m).padStart(2, '0');
     const sec = cfg.clockseconds ? String(s).padStart(2, '0') : '';
-    const date = cfg.clockdate ? `${DAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}` : '';
-    const key = hm + '|' + sec + '|' + ampm + '|' + date;
+    const day = cfg.clockdate ? DAYS[d.getDay()] : '';
+    const date = cfg.clockdate ? `${d.getDate()} de ${MONTHS[d.getMonth()]}` : '';
+    const key = hm + '|' + sec + '|' + ampm + '|' + day + '|' + date;
     if (key === clockKey && !force) return false;
     clockKey = key;
     clockHM.textContent = hm;
     clockSec.textContent = sec;
     clockAmPm.textContent = ampm;
-    clockDate.textContent = date;
+    clockDay.textContent = day;
+    clockDM.textContent = date;
     clockDate.style.display = date ? '' : 'none';
     dirty.clock = false;
     return true;
@@ -1578,6 +1588,7 @@
 
   // posición de la frase según la opción y el estilo: top, bottom, ring (bajo el anillo) o logo (bajo el logo)
   function quotePos() {
+    if (quoteForceTop) return 'top';
     let pos = cfg.quotepos;
     if (pos === 'auto' || !['below', 'top', 'bottom'].includes(pos)) pos = mode.quote;
     if (pos === 'below') pos = mode.ring ? 'ring' : 'logo';
@@ -1617,11 +1628,12 @@
     return res;
   }
 
-  // La frase se estrecha si coincide en altura con un reloj en una esquina
+  // La frase se estrecha si coincide en altura con un reloj en una esquina; si ni así cabe, pasa arriba
   function fitQuote() {
     quoteEl.style.width = '';
-    if (!cfg.quotes) return;
     const c = cfg.clock ? clockEl.getBoundingClientRect() : null;
+    clockBox = c ? { x0: c.left * dpr, x1: c.right * dpr, y0: c.top * dpr, y1: c.bottom * dpr } : null;
+    if (!cfg.quotes) return;
     if (quoteEl.dataset.pos === 'top') {
       const slot = topQuoteSlot(c);
       quoteEl.style.top = `${slot.top}px`;
@@ -1634,7 +1646,9 @@
     const vw = window.innerWidth;
     const side = cfg.clockpos.endsWith('right') ? vw - c.left : c.right;
     const avail = vw - 2 * (side + vw * 0.025);
-    if (avail < q.width) quoteEl.style.width = `${Math.max(vw * 0.34, avail)}px`;
+    if (avail >= q.width) return;
+    if (avail >= vw * 0.4) quoteEl.style.width = `${avail}px`;
+    else if (!quoteForceTop) { quoteForceTop = true; dirty.geo = true; }
   }
 
   // Reloj: tamaño, posición y franja ocupada (antes de calcular la geometría)
@@ -1642,14 +1656,13 @@
     const root = document.documentElement.style;
     root.setProperty('--clock-scale', String(Math.max(0.3, cfg.clocksize / 100)));
     root.setProperty('--quote-scale', String(Math.max(0.3, cfg.quotesize / 100)));
-    clockEl.className = 'pos-' + (['topright', 'topleft', 'topcenter', 'bottomright', 'bottomleft'].includes(cfg.clockpos) ? cfg.clockpos : 'topright');
+    clockEl.className = 'pos-' + (['topright', 'topleft', 'topcenter', 'bottomright', 'bottomleft'].includes(cfg.clockpos) ? cfg.clockpos : 'topcenter');
     clockEl.classList.toggle('off', !cfg.clock);
     quoteEl.classList.toggle('off', !cfg.quotes);
     updateClock(true);
     const c = cfg.clock ? clockEl.getBoundingClientRect() : null;
-    const corner = c && cfg.clockpos !== 'topcenter';
-    clockTop = corner && cfg.clockpos.startsWith('top') ? c.bottom * dpr : 0;
-    clockBottom = corner && cfg.clockpos.startsWith('bottom') ? H - c.top * dpr : 0;
+    clockBox = c ? { x0: c.left * dpr, x1: c.right * dpr, y0: c.top * dpr, y1: c.bottom * dpr } : null;
+    quoteForceTop = false;
     dirty.overlay = false;
   }
 
