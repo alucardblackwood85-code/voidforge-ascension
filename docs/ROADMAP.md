@@ -12,10 +12,11 @@ estiran más del doble. Inventario actual (sin contar los modelos del hangar):
 
 | Grupo | Archivos | Resolución actual | Se ve en pantalla (1440p, zoom máx.) | Original guardado | Diagnóstico |
 |---|---|---|---|---|---|
-| Fondos de bioma | 13 | 1536×1024 | pantalla completa (2560×1440 o más) | 1536×1024 | ⚠️ se estiran x1,7–2,5: **rehacer o ampliar a 4K** |
+| Fondos de bioma | 13 | 3840×2560 | pantalla completa (2560×1440 o más) | 1536×1024 | ✅ 4K; 10 corregidos (5 editados, 5 rediseñados) |
 | Hojas de combate: enemigos | 50 | 192 px por vista, 32 vistas | ~350–470 px | modelos en el PC (no en el repo) | ⚠️ borrosas: **re-renderizar a 384–512 px** |
 | Hojas de combate: dron | 5 | 192 px por vista | ~250 px | modelos en el PC | ⚠️ re-renderizar |
-| Iconos de interfaz (láseres, munición, materiales…) | 99 | 256×256 | 64–200 px | **1024×1024** | ✅ válidos; subir a 512 desde el original (gratis) |
+| Iconos de equipamiento (láseres, generadores, munición, misiles, consumibles, cajas, módulos, pet) | 68 | 512×512 | 64–200 px | **1024×1024** | ✅ rehechos con estilo realista |
+| Iconos de materiales | 31 | 256×256 | 64–200 px | **1024×1024** | ⏳ revisar; subir a 512 desde el original (gratis) |
 | Sprites planos (obstáculos, botín, enemigos, dron) | 79 | 256×256 | 100–300 px | **1024×1024** | ⚠️ subir a 512 desde el original (gratis) |
 | Efectos (fx) | 3 | 256×256 | variable | 1024×1024 | revisar uno a uno |
 | Naves (sprites, iconos, hojas de combate) | 25 | 192–256 px | — | — | ⏸️ **después del 15 dic**, junto con los modelos nuevos |
@@ -26,13 +27,17 @@ Pasos:
 2. ✅ **Ajustes de importación** (gratis, sin tocar el arte): mipmaps en iconos, sprites, hojas de combate y
    efectos, filtro con mipmaps por defecto en todo el juego, y hojas de combate y fondos sin pérdida (antes WebP
    al 70 %). Iconos y naves ya no se ven granulados al reducirse. La compilación pasa de ~268 a ~349 MB.
-3. ⏳ Decidir, con la revisión, qué se amplía con IA (reescalado) y qué se regenera.
+3. 🔧 Decidir, con la revisión, qué se amplía y qué se regenera. Láseres y generadores: rehechos. Faltan por
+   revisar materiales, obstáculos, botín, efectos, enemigos planos y dron.
 
 ## Fase 2 · Mejora de texturas (6–14 dic)
-1. ⏳ **Lote gratis**: iconos y sprites planos a 512 px desde los originales de 1024 guardados en `assets/source`.
+1. 🔧 **Iconos y sprites a 512 px**: los 68 de equipamiento ya rehechos con estilo realista (ChatGPT + guía de
+   arte). Faltan materiales, obstáculos, botín, efectos y enemigos planos, desde los originales de 1024.
 2. ✅ **Fondos a 4K** (3840×2560): los 13 ampliados con Real-ESRGAN x4plus (IA local, sin grano ni artefactos
    de compresión), en WebP de alta calidad (≈0,2–0,6 MB cada uno); originales de 1536 en
-   `assets/source/backgrounds`. El paralaje no cambia de velocidad.
+   `assets/source/backgrounds`. El paralaje no cambia de velocidad. Después, 10 corregidos con ChatGPT según tu
+   tabla (prompts en `docs/prompts/fondos.md`), brillo por mapa en combate (`bg_dim`: Catedral 60 %, Corazón
+   75 %) y luces animadas en el hangar.
 3. ⏳ **Enemigos y dron**: re-renderizar las hojas de combate a 384–512 px y 64 vistas (giro más suave),
    con los modelos 3D que hay en el PC (`build/3d_models`, fuera del repositorio): hace falta subirlos o
    lanzar el render allí.
@@ -72,3 +77,5 @@ Pasos:
 - ✅ Láseres Mk-I…VI con sonidos CC0 y Mk-VI convertida en Ráfaga (créditos en `docs/CREDITOS_AUDIO.md`).
 - ✅ Miniaturas de naves sacadas del modelo 3D actual (`tools/ship_thumbs`).
 - ✅ Juego de escritorio: Windows y macOS universal, renderizador Forward+, vsync sin límite de 60 fps.
+- ✅ 68 iconos de equipamiento con estilo realista (guía en `docs/GUIA_ARTE.md`).
+- ✅ Fondos en 4K, 10 de ellos corregidos o rediseñados, y hangar con iluminación animada.
