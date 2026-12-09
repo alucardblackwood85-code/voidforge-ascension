@@ -94,20 +94,26 @@
   #quote {
     position: fixed;
     left: 50%;
-    width: min(64vw, 1150px);
+    width: min(84vw, 1620px);
     transform: translateX(-50%);
     text-align: center;
     font-family: 'Oswald', 'Bahnschrift', 'Arial Narrow', sans-serif;
-    font-weight: 400;
-    font-size: calc(min(3.3vh, 1.86vw) * var(--quote-scale));
-    line-height: 1.3;
-    letter-spacing: 0.035em;
-    color: rgba(255, 255, 255, 0.95);
-    text-shadow: 0 0 0.6em rgba(var(--accent), 0.6), 0 0.05em 0.2em rgba(0, 0, 0, 0.95);
+    font-weight: 500;
+    font-size: calc(min(5.6vh, 3.15vw) * var(--quote-scale));
+    line-height: 1.25;
+    letter-spacing: 0.03em;
+    color: #fff;
+    text-shadow: 0 0 0.5em rgba(var(--accent), 0.55), 0 0.04em 0.16em rgba(0, 0, 0, 0.95);
     pointer-events: none;
     user-select: none;
     z-index: 2;
-    transition: opacity 1.2s ease, filter 1.2s ease, transform 1.2s ease, letter-spacing 1.6s ease;
+    transition: opacity 1.2s ease, filter 1.2s ease, transform 1.2s ease;
+  }
+  /* una sola línea; el script reduce la letra si una frase larga no cabe */
+  #quote .qtext {
+    display: inline-block;
+    white-space: nowrap;
+    text-wrap-style: balance;
   }
   #quote::before, #quote::after {
     content: "";
@@ -122,8 +128,7 @@
   #quote.hidden {
     opacity: 0;
     filter: blur(8px);
-    transform: translateX(-50%) translateY(0.6em);
-    letter-spacing: 0.12em;
+    transform: translateX(-50%) translateY(0.5em) scale(0.97);
   }
   #quote.off, #clock.off { display: none; }
 

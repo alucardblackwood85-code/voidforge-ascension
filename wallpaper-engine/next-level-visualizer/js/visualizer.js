@@ -42,13 +42,13 @@
   const MODES = {
     ringbars: { ring: true, area: [0, 1], quote: 'ring' },
     ringwaves: { ring: true, area: [0, 1], quote: 'ring' },
-    bottombars: { ring: false, area: [0.12, 0.62], quote: 'top' },
+    bottombars: { ring: false, area: [0.12, 0.66], quote: 'top' },
     sideled: { ring: false, area: [0, 1], quote: 'logo' },
     horizon: { ring: false, area: [0, 1], quote: 'bottom' },
     curtains: { ring: false, area: [0.2, 0.8], quote: 'logo' },
     rays: { ring: false, area: [0, 1], quote: 'bottom' },
     pulses: { ring: true, area: [0, 1], quote: 'ring', len: 0.3 },
-    ridges: { ring: false, area: [0.1, 0.6], quote: 'top' },
+    ridges: { ring: false, area: [0.1, 0.66], quote: 'top' },
     orbit: { ring: true, area: [0, 1], quote: 'ring' },
   };
 
@@ -458,7 +458,15 @@
       } else {
         at = Math.max(at, res.top / H); ab = Math.min(ab, 1 - res.bottom / H);
       }
-      if (ab - at > 0.15) place(at, ab); else place(...mode.area);
+      if (ab - at > 0.15) place(at, ab); else { [at, ab] = mode.area; place(at, ab); }
+    }
+    // la frase va debajo del anillo: si no cabe en la pantalla, el anillo sube y se reduce un poco
+    if (mode.ring && cfg.quotes && quotePos() === 'ring') {
+      const qh = quoteHeightCss() * dpr;
+      for (let k = 0; k < 16 && ab - at > 0.3 && cy + (ey * pulseK + lenK * 0.6) * sw + H * 0.03 + qh > H * 0.975; k++) {
+        ab -= 0.015;
+        place(at, ab);
+      }
     }
     logoW = sw * 2 / LOGO_SOLID_W;
     logoH = logoW * LOGO_ASPECT;
@@ -1595,10 +1603,12 @@
     return pos;
   }
 
-  // alto aproximado de la frase (px CSS): fijo, para que el logo no se mueva al cambiar de frase
+  // alto de la frase (px CSS): una línea (dos en pantallas verticales) más las líneas de adorno.
+  // Es fijo para que el logo no se mueva al cambiar de frase.
   function quoteHeightCss() {
-    const font = Math.min(window.innerHeight * 0.033, window.innerWidth * 0.0186) * Math.max(0.3, cfg.quotesize / 100);
-    return font * 3.05 + 4;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const font = Math.min(vh * 0.056, vw * 0.0315) * Math.max(0.3, cfg.quotesize / 100);
+    return font * (1.25 * (vw < vh ? 2 : 1) + 1.1) + 4;
   }
 
   // Frase arriba: a la altura del reloj si cabe a su lado (estrechándola), si no, debajo de él
@@ -1608,7 +1618,7 @@
     if (cfg.clockpos === 'topcenter') return { top: c.bottom + vh * 0.025, width: 0 };
     const side = cfg.clockpos.endsWith('right') ? vw - c.left : c.right;
     const avail = vw - 2 * (side + vw * 0.025);
-    if (avail >= Math.min(vw * 0.64, 1150)) return { top: vh * 0.06, width: 0 };
+    if (avail >= Math.min(vw * 0.84, 1620)) return { top: vh * 0.06, width: 0 };
     if (avail >= vw * 0.4) return { top: vh * 0.06, width: avail };
     return { top: c.bottom + vh * 0.025, width: 0 };
   }
@@ -1628,8 +1638,27 @@
     return res;
   }
 
-  // La frase se estrecha si coincide en altura con un reloj en una esquina; si ni así cabe, pasa arriba
   function fitQuote() {
+    fitQuoteText();
+    fitQuoteBox();
+    if (quoteEl.style.width) fitQuoteText();
+  }
+
+  // La frase va en una línea: si no cabe, la letra se reduce (hasta un 62 %); si ni así, se parte en dos
+  function fitQuoteText() {
+    const t = quoteText;
+    t.style.fontSize = '';
+    t.style.whiteSpace = '';
+    const avail = quoteEl.clientWidth, need = t.offsetWidth;
+    if (!need || need <= avail) return;
+    const k = avail / need;
+    const minK = window.innerWidth < window.innerHeight ? 0.85 : 0.62; // en vertical se prefiere partirla
+    if (k >= minK) t.style.fontSize = `${Math.floor(k * 1000) / 1000}em`;
+    else { t.style.fontSize = '0.9em'; t.style.whiteSpace = 'normal'; }
+  }
+
+  // La frase se estrecha si coincide en altura con un reloj en una esquina; si ni así cabe, pasa arriba
+  function fitQuoteBox() {
     quoteEl.style.width = '';
     const c = cfg.clock ? clockEl.getBoundingClientRect() : null;
     clockBox = c ? { x0: c.left * dpr, x1: c.right * dpr, y0: c.top * dpr, y1: c.bottom * dpr } : null;
@@ -1672,7 +1701,7 @@
     if (pos === 'ring' || pos === 'logo') {
       const ext = pos === 'ring' ? (ringEy * pulseK + lenK * 0.6) * sw : LOGO_SOLID_H * pulseK * sw;
       top = cy + ext + H * 0.03;
-      if (top > H * 0.86) pos = 'bottom';
+      if (top + quoteHeightCss() * dpr > H * 0.985) pos = 'bottom';
     }
     quoteEl.dataset.pos = pos;
     quoteEl.style.top = '';

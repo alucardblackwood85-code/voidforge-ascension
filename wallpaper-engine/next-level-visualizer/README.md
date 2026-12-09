@@ -23,7 +23,8 @@ cambian solas y fondos animados.
   español separados por una línea de color. Formato 12 o 24 horas, con o sin segundos, 5 posiciones y
   tamaño ajustable (130 % por defecto).
 - **Frases motivadoras**: 152 frases que rotan solas (cada 5 minutos por defecto, configurable de 1 a 30)
-  con una transición suave, sin repetirse hasta haberlas mostrado todas.
+  con una transición suave, sin repetirse hasta haberlas mostrado todas. Van en letra grande y en una sola
+  línea: si una frase es larga, la letra se reduce un poco para que quepa.
 - **Colores que cambian poco a poco** en un degradado suave (mezclados en OKLab para que no haya saltos ni
   tonos grisáceos). Cinco paletas: espectro, azules Next Level, neón, fuego y hielo. O colores fijos.
 - El logo **late con el bajo** y tiene un aura del color actual; chispas en cada golpe de bajo, polvo
