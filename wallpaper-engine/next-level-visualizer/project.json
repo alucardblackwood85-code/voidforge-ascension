@@ -1,0 +1,295 @@
+{
+	"contentrating" : "Everyone",
+	"description" : "Visualizador de espectro de audio alrededor del logo NEXT LEVEL. Reacciona a la música que suena en el PC: barras, aura del logo, chispas en cada golpe de bajo y resplandor. Todo configurable.",
+	"file" : "index.html",
+	"general" :
+	{
+		"properties" :
+		{
+			"schemecolor" :
+			{
+				"order" : 0,
+				"text" : "ui_browse_properties_scheme_color",
+				"type" : "color",
+				"value" : "0.12 0.56 1"
+			},
+			"color1" :
+			{
+				"order" : 1,
+				"text" : "Color de las barras",
+				"type" : "color",
+				"value" : "0.12 0.56 1"
+			},
+			"color2" :
+			{
+				"order" : 2,
+				"text" : "Color de las puntas",
+				"type" : "color",
+				"value" : "0.92 0.96 1"
+			},
+			"rainbow" :
+			{
+				"order" : 3,
+				"text" : "Modo arcoíris",
+				"type" : "bool",
+				"value" : false
+			},
+			"shape" :
+			{
+				"order" : 4,
+				"text" : "Forma del espectro",
+				"type" : "combo",
+				"value" : "contour",
+				"options" :
+				[
+					{ "label" : "Contorno del logo", "value" : "contour" },
+					{ "label" : "Elipse", "value" : "ellipse" },
+					{ "label" : "Círculo", "value" : "circle" }
+				]
+			},
+			"style" :
+			{
+				"order" : 5,
+				"text" : "Estilo",
+				"type" : "combo",
+				"value" : "bars",
+				"options" :
+				[
+					{ "label" : "Barras", "value" : "bars" },
+					{ "label" : "Onda", "value" : "wave" },
+					{ "label" : "Barras + onda", "value" : "both" }
+				]
+			},
+			"bassat" :
+			{
+				"order" : 6,
+				"text" : "Posición de los graves",
+				"type" : "combo",
+				"value" : "sides",
+				"options" :
+				[
+					{ "label" : "A los lados (discos)", "value" : "sides" },
+					{ "label" : "Arriba y abajo", "value" : "topbottom" }
+				]
+			},
+			"barcount" :
+			{
+				"order" : 7,
+				"text" : "Cantidad de barras",
+				"type" : "slider",
+				"min" : 48,
+				"max" : 360,
+				"step" : 4,
+				"value" : 180,
+				"fraction" : false,
+				"editable" : true
+			},
+			"barwidth" :
+			{
+				"order" : 8,
+				"text" : "Grosor de las barras (%)",
+				"type" : "slider",
+				"min" : 10,
+				"max" : 100,
+				"value" : 55,
+				"fraction" : false,
+				"editable" : true
+			},
+			"barlength" :
+			{
+				"order" : 9,
+				"text" : "Altura máxima de las barras",
+				"type" : "slider",
+				"min" : 10,
+				"max" : 100,
+				"value" : 65,
+				"fraction" : false,
+				"editable" : true
+			},
+			"gap" :
+			{
+				"order" : 10,
+				"text" : "Separación del logo",
+				"type" : "slider",
+				"min" : 0,
+				"max" : 100,
+				"value" : 25,
+				"fraction" : false,
+				"editable" : true
+			},
+			"peaks" :
+			{
+				"order" : 11,
+				"text" : "Mostrar picos",
+				"type" : "bool",
+				"value" : true
+			},
+			"inward" :
+			{
+				"order" : 12,
+				"text" : "Barras también hacia dentro",
+				"type" : "bool",
+				"value" : false
+			},
+			"spin" :
+			{
+				"order" : 13,
+				"text" : "Giro del espectro",
+				"type" : "slider",
+				"min" : -100,
+				"max" : 100,
+				"value" : 0,
+				"fraction" : false,
+				"editable" : true
+			},
+			"sensitivity" :
+			{
+				"order" : 14,
+				"text" : "Sensibilidad al audio (%)",
+				"type" : "slider",
+				"min" : 10,
+				"max" : 300,
+				"value" : 100,
+				"fraction" : false,
+				"editable" : true
+			},
+			"smoothing" :
+			{
+				"order" : 15,
+				"text" : "Suavizado",
+				"type" : "slider",
+				"min" : 0,
+				"max" : 100,
+				"value" : 55,
+				"fraction" : false,
+				"editable" : true
+			},
+			"trebleboost" :
+			{
+				"order" : 16,
+				"text" : "Realce de agudos (%)",
+				"type" : "slider",
+				"min" : 0,
+				"max" : 200,
+				"value" : 100,
+				"fraction" : false,
+				"editable" : true
+			},
+			"logosize" :
+			{
+				"order" : 17,
+				"text" : "Tamaño del logo (%)",
+				"type" : "slider",
+				"min" : 15,
+				"max" : 90,
+				"value" : 48,
+				"fraction" : false,
+				"editable" : true
+			},
+			"logopulse" :
+			{
+				"order" : 18,
+				"text" : "Pulso del logo con el bajo (%)",
+				"type" : "slider",
+				"min" : 0,
+				"max" : 30,
+				"value" : 8,
+				"fraction" : false,
+				"editable" : true
+			},
+			"logoglow" :
+			{
+				"order" : 19,
+				"text" : "Aura del logo",
+				"type" : "slider",
+				"min" : 0,
+				"max" : 100,
+				"value" : 70,
+				"fraction" : false,
+				"editable" : true
+			},
+			"bloom" :
+			{
+				"order" : 20,
+				"text" : "Resplandor de las barras",
+				"type" : "slider",
+				"min" : 0,
+				"max" : 100,
+				"value" : 60,
+				"fraction" : false,
+				"editable" : true
+			},
+			"particles" :
+			{
+				"order" : 21,
+				"text" : "Partículas y chispas",
+				"type" : "bool",
+				"value" : true
+			},
+			"particleamount" :
+			{
+				"order" : 22,
+				"text" : "Cantidad de partículas",
+				"type" : "slider",
+				"min" : 0,
+				"max" : 100,
+				"value" : 50,
+				"fraction" : false,
+				"editable" : true,
+				"condition" : "particles.value == true"
+			},
+			"shake" :
+			{
+				"order" : 23,
+				"text" : "Sacudida en los golpes de bajo",
+				"type" : "bool",
+				"value" : false
+			},
+			"idle" :
+			{
+				"order" : 24,
+				"text" : "Animación suave en silencio",
+				"type" : "bool",
+				"value" : true
+			},
+			"bgcolor" :
+			{
+				"order" : 25,
+				"text" : "Color de fondo",
+				"type" : "color",
+				"value" : "0.008 0.016 0.035"
+			},
+			"bgspot" :
+			{
+				"order" : 26,
+				"text" : "Luz de fondo reactiva",
+				"type" : "bool",
+				"value" : true
+			},
+			"bgimage" :
+			{
+				"order" : 27,
+				"text" : "Imagen de fondo (opcional)",
+				"type" : "file",
+				"fileType" : "image",
+				"value" : ""
+			},
+			"bgdim" :
+			{
+				"order" : 28,
+				"text" : "Oscurecer imagen de fondo (%)",
+				"type" : "slider",
+				"min" : 0,
+				"max" : 100,
+				"value" : 60,
+				"fraction" : false,
+				"editable" : true
+			}
+		},
+		"supportsaudioprocessing" : true
+	},
+	"preview" : "preview.jpg",
+	"tags" : [ "Music" ],
+	"title" : "Next Level · Spectrum Visualizer",
+	"type" : "web"
+}

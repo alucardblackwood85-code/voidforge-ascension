@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Level · Spectrum Visualizer</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #02040a;
+  }
+  #scene {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }
+  /* Solo se ve al abrir index.html en un navegador (no dentro de Wallpaper Engine) */
+  #hint {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    font: 500 13px/1.4 system-ui, "Segoe UI", Roboto, sans-serif;
+    color: rgba(220, 235, 255, 0.8);
+    background: rgba(8, 18, 38, 0.6);
+    border: 1px solid rgba(80, 150, 255, 0.35);
+    padding: 8px 16px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  #hint.show { opacity: 1; }
+  body.dragover::after {
+    content: "";
+    position: fixed;
+    inset: 12px;
+    border: 2px dashed rgba(80, 150, 255, 0.7);
+    border-radius: 16px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hint">Vista previa · haz clic o arrastra un archivo de audio para probar con tu música</div>
+<input id="file" type="file" accept="audio/*" hidden>
+<script src="js/visualizer.js"></script>
+</body>
+</html>
