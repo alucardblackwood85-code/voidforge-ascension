@@ -6,7 +6,8 @@ El Hangar no necesita imagen nueva: sus luces vivas se hacen en el juego (`scrip
 - **F-01 a F-05 (con mejoras):** se editan sobre la imagen actual. En ChatGPT, **adjuntar la imagen** que corresponde
   (`F-01_ferron.png`…) y pegar su prompt en el mismo mensaje.
 - **F-06 a F-10 (rediseño):** imagen nueva desde cero.
-- Una conversación nueva por fondo funciona mejor (ChatGPT tiende a copiar el anterior).
+- Una conversación nueva por fondo funciona mejor (ChatGPT tiende a copiar el anterior). Imagen y prompt en el mismo mensaje.
+- Si la edición se aleja del original, responder: *«Too different from the attached image. Keep the original composition and only add the requested changes.»*
 - Pedir siempre formato **horizontal 1536×1024**; después se amplían a 4K con Real-ESRGAN.
 
 ## Reglas comunes (ya van dentro de cada prompt)
@@ -36,27 +37,27 @@ Los prompts completos, listos para copiar, están en la conversación de diciemb
 
 ### F-01 · Cinturón Ferron (editar)
 ```
-Edit the attached image. It is the deep-space background of a 2D top-down space shooter, so keep it as a background: no horizon, no ground, no ships, no text. Keep the overall composition, brightness and the rusty orange nebula band, but improve it: make the nebula more visible and richer, adding subtle steel-blue and teal tones and a little violet into the dust so it is not only brown; add more small stars of different sizes; and add, small and far away in the top-left or top-right corner, a dim ringed gas giant with a wide asteroid belt around it, like Saturn, slightly hazy so it reads as very distant. Keep the center of the image calm and dark for gameplay. Landscape 1536x1024.
+Use the attached image as the base and edit it; do not create a new scene. Keep the same composition, framing, brightness and the rusty orange nebula band. It is the deep-space background of a 2D top-down space shooter, so keep it as a background: no horizon, no ground, no ships, no text. Only make these changes: make the nebula more visible and richer, adding subtle steel-blue and teal tones and a little violet into the dust so it is not only brown; add more small stars of different sizes; and add, small and far away in the top-left or top-right corner, a dim ringed gas giant with a wide asteroid belt around it, like Saturn, slightly hazy so it reads as very distant. No crystals. Keep the center calm and dark for gameplay. Landscape 1536x1024.
 ```
 
 ### F-02 · Nebulosa Vesper (editar)
 ```
-Edit the attached image. It is the deep-space background of a 2D top-down space shooter: keep it as a background with no horizon, no ships and no text. Keep the purple nebula and the current brightness and colors, but add more depth and detail in the distance: fainter secondary nebula wisps behind the main one, a few distant star clusters, small drifting clouds of glowing spores, and more small stars. Keep the center calmer and darker for gameplay. Landscape 1536x1024.
+Use the attached image as the base and edit it; do not create a new scene. Keep the same composition, the purple nebula and the current brightness and colors. It is the deep-space background of a 2D top-down space shooter, so keep it as a background with no horizon, no ships and no text. Only make these changes: add more depth and detail in the distance, with fainter secondary nebula wisps behind the main one, a few distant star clusters, small drifting clouds of glowing spores, and more small stars. No crystals. Keep the center calmer and darker for gameplay. Landscape 1536x1024.
 ```
 
 ### F-03 · Colmena Vesper (editar)
 ```
-Edit the attached image. It is the background of a 2D top-down space shooter set inside an organic alien hive in space: keep it as a background with no ships and no text. Keep the hive structures and the magenta-violet palette, but make it slightly brighter and much higher quality: sharper, more detailed organic hive walls, chitin and membranes. Add, scattered in the background and toward the edges, the drifting remains of dead hive creatures: empty chitin shells, broken carapaces and husks, partly dissolved, clearly dead and decaying. Keep the center calmer and darker for gameplay. Landscape 1536x1024.
+Use the attached image as the base and edit it; do not create a new scene. Keep the same composition, framing, organic hive structures and magenta-violet colors. It is the background of a 2D top-down space shooter set inside an organic alien hive, so keep it as a background with no ships and no text. Only make these changes: make it slightly brighter and much higher quality, with sharper, more detailed organic hive walls, chitin and membranes; and add, scattered toward the edges, the drifting remains of dead hive creatures: empty chitin shells, broken carapaces and husks, partly dissolved, clearly dead and decaying. No crystals. Keep the center calmer and darker for gameplay. Landscape 1536x1024.
 ```
 
 ### F-04 · Campos Prismáticos (editar)
 ```
-Edit the attached image. It is the deep-space background of a 2D top-down space shooter: keep it as a background with no ships and no text. Keep the giant crystal theme and the teal-blue palette, but break the symmetry and add depth: make some crystals partly shattered with broken fragments drifting, add more crystals at very different distances (a few large ones close to the camera at the edges, slightly blurred, and many small hazy ones far away), so it no longer looks like everything is at the same distance. Slightly brighter overall, a bit more nebula and more stars. Keep the center calmer for gameplay. Landscape 1536x1024.
+Use the attached image as the base and edit it; do not create a new scene. Keep the same composition, the giant crystals and the teal-blue colors. It is the deep-space background of a 2D top-down space shooter, so keep it as a background with no ships and no text. Only make these changes: break the symmetry by making some crystals partly shattered with broken fragments drifting; add more crystals at very different distances (a few large ones close to the camera at the edges, slightly blurred, and many small hazy ones far away) so it no longer looks like everything is at the same distance; make it slightly brighter, with a bit more nebula and more stars. Keep the center calmer for gameplay. Landscape 1536x1024.
 ```
 
 ### F-05 · Jardín Leviatán (editar)
 ```
-Edit the attached image. It is the deep-space background of a 2D top-down space shooter: keep it as a background with no ships and no text. Keep the current colors and brightness, but make it feel like a garden of colossal space life: shape some nebula clouds like giant drifting kelp, coral and flower forms, add more distant detail and stars, and add, far away and toward the edges, the silhouettes of a few enormous space creatures (some alive and drifting, one dead and drifting apart), huge but faint because of the distance. Keep the center calm for gameplay. Landscape 1536x1024.
+Use the attached image as the base and edit it; do not create a new scene. Keep the same composition, colors and brightness. It is the deep-space background of a 2D top-down space shooter, so keep it as a background with no ships and no text. Only make these changes: shape some of the nebula clouds like giant drifting kelp, coral and flower forms so it feels like a garden of colossal space life; add more distant detail and stars; and add, far away and toward the edges, the faint silhouettes of a few enormous space creatures (some alive and drifting, one dead and drifting apart). No crystals. Keep the center calm for gameplay. Landscape 1536x1024.
 ```
 
 ### F-06 · Forja Ferron (rediseño)
