@@ -22,8 +22,10 @@ cambian solas y fondos animados.
 - **Reloj** arriba al centro con tipografía Michroma: la hora grande y, al lado, el día y la fecha en
   español separados por una línea de color. Formato 12 o 24 horas, con o sin segundos, 5 posiciones y
   tamaño ajustable (130 % por defecto).
-- **Frases motivadoras**: 152 frases que rotan solas (cada 5 minutos por defecto, configurable de 1 a 30)
-  con una transición suave, sin repetirse hasta haberlas mostrado todas. Van en letra grande y en una sola
+- **Frases motivadoras de gimnasio**: 152 frases sobre entrenamiento (disciplina, pesas y repeticiones,
+  sudor, mentalidad, progreso, descanso y comida, y Next Level) que rotan solas cada 5 minutos por defecto
+  (configurable de 1 a 30) con una transición suave, en orden aleatorio y sin repetirse hasta haberlas
+  mostrado todas (con 5 minutos, una vuelta completa dura unas 12 horas y 40 minutos). Van en letra grande y en una sola
   línea: si una frase es larga, la letra se reduce un poco para que quepa.
 - **Listo para 4K**: dibuja a la resolución nativa de la pantalla (hasta 3840×2160, también con el
   escalado de Windows activado) y el logo es una imagen de 3375×1848 ampliada con IA (Real-ESRGAN), de
@@ -89,7 +91,7 @@ seleccionar el fondo. Si no ves los cambios o las opciones nuevas, reinicia Wall
 
 ## Cambiar o añadir frases
 
-Las frases están en `js/quotes.js`, una por línea entre comillas y terminada en coma. Puedes editarlas con
+Las frases están en `js/quotes.js`, agrupadas por tema, una por línea entre comillas y terminada en coma. Puedes editarlas con
 el Bloc de notas; guarda el archivo en UTF-8 y vuelve a seleccionar el fondo en Wallpaper Engine.
 
 ## Probarlo en el navegador
