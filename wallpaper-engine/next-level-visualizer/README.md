@@ -1,13 +1,17 @@
 # Next Level · Spectrum Visualizer (Wallpaper Engine)
 
-Fondo animado para **Wallpaper Engine** con un espectro de audio que rodea el logo NEXT LEVEL y reacciona
-a la música que suena en el PC (Spotify, YouTube, juegos, lo que sea).
+Fondo animado para **Wallpaper Engine** con un espectro de audio que sigue la silueta del logo NEXT LEVEL
+y reacciona a la música que suena en el PC (Spotify, YouTube, juegos, lo que sea).
 
 ![Vista previa](preview.jpg)
 
-- Barras alrededor de la silueta de la mancuerna (o en elipse o en círculo), con espejo en 4 cuadrantes:
-  los **graves salen de los discos** y los agudos van arriba y abajo. La mitad izquierda usa el canal
-  izquierdo y la derecha el derecho.
+- Barras que siguen el contorno real de la mancuerna (discos, escalones y texto), calculado a partir de la
+  transparencia del logo. También hay rectángulo redondeado, elipse y círculo.
+- **Colores que cambian poco a poco**: el espectro recorre una paleta en bucle con un degradado suave (se
+  mezcla en el espacio de color OKLab para que no haya saltos ni tonos grisáceos). Cinco paletas: espectro,
+  azules Next Level, neón, fuego y hielo. O colores fijos si lo prefieres.
+- Espejo en 4 cuadrantes: los **graves salen de los discos** y los agudos van arriba y abajo. La mitad
+  izquierda usa el canal izquierdo y la derecha el derecho.
 - El logo **late con el bajo** y tiene un aura del color de las barras.
 - Chispas en cada golpe de bajo, polvo flotante, resplandor (bloom) y luz de fondo reactiva.
 - En silencio queda una onda suave en vez de quedarse muerto (se puede desactivar).
@@ -23,6 +27,11 @@ a la música que suena en el PC (Spotify, YouTube, juegos, lo que sea).
    **Instalado** como *Next Level · Spectrum Visualizer*.
 3. Selecciónalo y ajusta las opciones en el panel de la derecha.
 
+### Actualizar a una versión nueva
+
+Copia la carpeta nueva encima de la que ya tenías en `myprojects` (reemplazando los archivos) y vuelve a
+seleccionar el fondo. Si no ves los cambios o las opciones nuevas, reinicia Wallpaper Engine.
+
 ### Si las barras no se mueven
 
 - Pon música y comprueba en Wallpaper Engine → **Ajustes → Audio** que el dispositivo de grabación sea
@@ -33,9 +42,13 @@ a la música que suena en el PC (Spotify, YouTube, juegos, lo que sea).
 
 | Opción | Qué hace |
 |---|---|
-| Color de las barras / de las puntas | Las barras van del primer color en la base al segundo en la punta (por defecto, el azul y el plateado del logo) |
-| Modo arcoíris | Colores que recorren el contorno |
-| Forma del espectro | Contorno del logo, elipse o círculo |
+| Modo de color | Ciclo de colores (cambia solo, poco a poco) o colores fijos |
+| Paleta del ciclo | Espectro (arcoíris suave), azules Next Level, neón, fuego o hielo |
+| Velocidad del cambio de color | 20 = una vuelta completa a la paleta en ~1 minuto; 0 = se queda quieta |
+| Degradado entre los lados y arriba/abajo | Cuánto cambia el color a lo largo del contorno (0 = todo del mismo color) |
+| Color fijo de las barras / de las puntas | Solo en el modo de colores fijos: base y punta de cada barra |
+| Forma del espectro | Silueta del logo, rectángulo redondeado, elipse o círculo |
+| Suavizado de la silueta | 0 = pegado al contorno exacto; más alto = curva más suave |
 | Estilo | Barras, onda rellena o ambas |
 | Posición de los graves | A los lados (salen de los discos) o arriba y abajo |
 | Cantidad / grosor / altura de las barras | Densidad y tamaño del espectro |
@@ -52,7 +65,7 @@ a la música que suena en el PC (Spotify, YouTube, juegos, lo que sea).
 
 Abre `index.html` en Chrome o Edge: arranca con audio simulado. Haz clic o arrastra un archivo de audio
 para probarlo con una canción. También acepta opciones en la URL, por ejemplo
-`index.html?shape=ellipse&rainbow=true&style=both`.
+`index.html?shape=ellipse&palette=neon&style=both`.
 
 ## Archivos
 
@@ -60,9 +73,10 @@ para probarlo con una canción. También acepta opciones en la URL, por ejemplo
 |---|---|
 | `project.json` | Definición del fondo y de sus opciones para Wallpaper Engine |
 | `index.html`, `js/visualizer.js` | El visualizador (canvas 2D, sin dependencias) |
+| `js/silhouette.js` | Contorno de la silueta del logo a 11 separaciones (lo genera `../tools/silhouette_contours.py`) |
 | `assets/logo.png` | Logo con el fondo negro quitado (transparente, conserva el brillo exterior) |
 | `preview.jpg` | Miniatura que muestra Wallpaper Engine |
 
-El contorno de las barras está ajustado a la silueta de este logo (constantes `SHAPES` y `LOGO_*` al
-principio de `js/visualizer.js`). Si cambias `assets/logo.png` por otro logo con otras proporciones, hay
-que recalcularlas.
+El contorno sale de la transparencia de `assets/logo.png` (píxeles con alfa > 50 %). Si cambias el logo,
+vuelve a generar `js/silhouette.js` con `python3 ../tools/silhouette_contours.py` (necesita numpy, scipy,
+scikit-image y Pillow) y revisa las constantes `LOGO_*` del principio de `js/visualizer.js`.
