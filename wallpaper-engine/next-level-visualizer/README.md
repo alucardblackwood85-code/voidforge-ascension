@@ -1,82 +1,109 @@
 # Next Level · Spectrum Visualizer (Wallpaper Engine)
 
-Fondo animado para **Wallpaper Engine** con un espectro de audio que sigue la silueta del logo NEXT LEVEL
-y reacciona a la música que suena en el PC (Spotify, YouTube, juegos, lo que sea).
+Fondo animado para **Wallpaper Engine** con el logo NEXT LEVEL y un visualizador de audio que reacciona a
+la música que suena en el PC (Spotify, YouTube, juegos, lo que sea). Incluye reloj, frases motivadoras que
+cambian solas y fondos animados.
 
 ![Vista previa](preview.jpg)
 
-- Barras que siguen el contorno real de la mancuerna (discos, escalones y texto), calculado a partir de la
-  transparencia del logo. También hay rectángulo redondeado, elipse y círculo.
-- **Colores que cambian poco a poco**: el espectro recorre una paleta en bucle con un degradado suave (se
-  mezcla en el espacio de color OKLab para que no haya saltos ni tonos grisáceos). Cinco paletas: espectro,
-  azules Next Level, neón, fuego y hielo. O colores fijos si lo prefieres.
-- Espejo en 4 cuadrantes: los **graves salen de los discos** y los agudos van arriba y abajo. La mitad
-  izquierda usa el canal izquierdo y la derecha el derecho.
-- El logo **late con el bajo** y tiene un aura del color de las barras.
-- Chispas en cada golpe de bajo, polvo flotante, resplandor (bloom) y luz de fondo reactiva.
-- En silencio queda una onda suave en vez de quedarse muerto (se puede desactivar).
+- **10 estilos de visualizador** (se cambian en la opción *Estilo del visualizador*):
+  1. **Barras en la silueta**: barras que siguen el contorno real de la mancuerna.
+  2. **Ondas en la silueta**: tres ondas (graves, medios y agudos) alrededor del logo.
+  3. **Ecualizador inferior**: barras desde abajo con reflejo; el logo queda arriba.
+  4. **LED desde los laterales**: medidores de segmentos LED que crecen desde los bordes hacia el logo.
+  5. **Ondas de lado a lado**: ondas que cruzan la pantalla a la altura del logo.
+  6. **Ondas desde arriba y abajo**: cortinas de onda que bajan del borde superior y suben del inferior.
+  7. **Rayos de luz**: haces de luz que salen de detrás del logo y giran despacio.
+  8. **Pulsos con la forma del logo**: ondas expansivas con la silueta del logo en cada golpe de bajo.
+  9. **Cordillera**: el historial del espectro en perspectiva, como montañas que avanzan.
+  10. **Órbita de partículas**: partículas que giran alrededor del logo en cuatro órbitas.
+- **Fondos animados**: nebulosa de colores, luces de escenario, rejilla retro o luces desenfocadas (bokeh),
+  todos reaccionan a la música. También puedes dejarlo liso o poner una imagen tuya.
+- **Reloj** con fecha en español, en formato 12 o 24 horas, con o sin segundos, en 5 posiciones.
+- **Frases motivadoras**: 152 frases que rotan solas (cada 5 minutos por defecto, configurable de 1 a 30)
+  con una transición suave, sin repetirse hasta haberlas mostrado todas.
+- **Colores que cambian poco a poco** en un degradado suave (mezclados en OKLab para que no haya saltos ni
+  tonos grisáceos). Cinco paletas: espectro, azules Next Level, neón, fuego y hielo. O colores fijos.
+- El logo **late con el bajo** y tiene un aura del color actual; chispas en cada golpe de bajo, polvo
+  flotante y resplandor.
+- El reloj, la frase y el logo se colocan solos para no taparse entre sí, también con la pantalla en vertical.
 - Respeta el límite de FPS de Wallpaper Engine y se pausa cuando Wallpaper Engine lo pausa.
 
 ## Instalación
 
-1. Copia la carpeta `next-level-visualizer` completa (con `project.json` dentro) en
+1. Descomprime el `.zip`. Dentro hay una carpeta con el mismo nombre (por ejemplo `NL-01-Barras-Silueta`).
+2. Copia esa carpeta completa (la que tiene `project.json` dentro) en
    `...\Steam\steamapps\common\wallpaper_engine\projects\myprojects\`
    Para encontrar la carpeta de Steam: en Steam, clic derecho en Wallpaper Engine →
    *Administrar → Ver archivos locales*.
-2. Abre Wallpaper Engine (o reinícialo si ya estaba abierto). El fondo aparece en la pestaña
-   **Instalado** como *Next Level · Spectrum Visualizer*.
-3. Selecciónalo y ajusta las opciones en el panel de la derecha.
+3. Abre Wallpaper Engine (o reinícialo si ya estaba abierto). El fondo aparece en la pestaña **Instalado**.
+4. Selecciónalo y ajusta las opciones en el panel de la derecha.
+
+Cada versión tiene un nombre de carpeta y un título distintos, así que puedes instalar las 10 a la vez y
+probarlas una por una. Todas tienen todas las opciones: solo cambian los valores con los que arrancan
+(estilo, paleta y fondo), así que desde cualquiera puedes pasar a cualquier otro estilo.
 
 ### Actualizar a una versión nueva
 
 Copia la carpeta nueva encima de la que ya tenías en `myprojects` (reemplazando los archivos) y vuelve a
 seleccionar el fondo. Si no ves los cambios o las opciones nuevas, reinicia Wallpaper Engine.
 
-### Si las barras no se mueven
+### Si el visualizador no se mueve
 
 - Pon música y comprueba en Wallpaper Engine → **Ajustes → Audio** que el dispositivo de grabación sea
   la salida que estás usando (normalmente *Predeterminado*).
-- Sube **Sensibilidad al audio** si las barras se mueven poco, o bájala si llegan siempre al máximo.
+- Sube **Sensibilidad al audio** si se mueve poco, o bájala si llega siempre al máximo.
 
 ## Opciones
 
 | Opción | Qué hace |
 |---|---|
+| Estilo del visualizador | Uno de los 10 estilos de arriba |
 | Modo de color | Ciclo de colores (cambia solo, poco a poco) o colores fijos |
 | Paleta del ciclo | Espectro (arcoíris suave), azules Next Level, neón, fuego o hielo |
 | Velocidad del cambio de color | 20 = una vuelta completa a la paleta en ~1 minuto; 0 = se queda quieta |
-| Degradado entre los lados y arriba/abajo | Cuánto cambia el color a lo largo del contorno (0 = todo del mismo color) |
-| Color fijo de las barras / de las puntas | Solo en el modo de colores fijos: base y punta de cada barra |
-| Forma del espectro | Silueta del logo, rectángulo redondeado, elipse o círculo |
+| Degradado entre los lados y arriba/abajo | Cuánto cambia el color a lo largo del espectro (0 = todo del mismo color) |
+| Color fijo principal / de las puntas | Solo en el modo de colores fijos |
+| Fondo animado / intensidad | Nebulosa, escenario, rejilla retro, bokeh o liso, y cuánto se nota |
+| Color de fondo, luz reactiva, imagen de fondo | Color base, luz que late con el bajo detrás del logo, imagen tuya con ajuste de oscurecido |
+| Mostrar reloj | Formato 12/24 h, segundos, fecha, posición y tamaño |
+| Mostrar frases motivadoras | Cada cuántos minutos cambia (1-30), posición (automática, debajo del logo, arriba o abajo) y tamaño |
+| Forma del contorno | Silueta del logo, rectángulo redondeado, elipse o círculo (estilos 1, 2, 8 y 10) |
 | Suavizado de la silueta | 0 = pegado al contorno exacto; más alto = curva más suave |
-| Estilo | Barras, onda rellena o ambas |
 | Posición de los graves | A los lados (salen de los discos) o arriba y abajo |
-| Cantidad / grosor / altura de las barras | Densidad y tamaño del espectro |
-| Separación del logo | Distancia entre el logo y la base de las barras |
-| Mostrar picos | Puntos que marcan el último máximo de cada barra y caen despacio |
-| Barras también hacia dentro | Reflejo corto de cada barra hacia el logo |
+| Cantidad de barras / grosor / altura | Densidad y tamaño del espectro (en todos los estilos) |
+| Separación del logo | Distancia entre el logo y el espectro |
+| Mostrar picos | Marcas del último máximo que caen despacio (barras y LED) |
+| Barras también hacia dentro | Reflejo corto de cada barra hacia el logo (estilo 1) |
 | Giro del espectro | Hace girar el espectro alrededor del logo (negativo = al otro lado) |
 | Sensibilidad / suavizado / realce de agudos | Cómo responde a la música |
-| Tamaño, pulso y aura del logo | El logo se reduce solo si el espectro no cabe en la pantalla |
-| Resplandor, partículas, sacudida | Efectos |
-| Color de fondo, luz reactiva, imagen de fondo | Fondo liso o una imagen tuya, con ajuste de oscurecido |
+| Tamaño, pulso y aura del logo | El logo se reduce solo si no cabe |
+| Resplandor, partículas, sacudida, animación en silencio | Efectos |
+
+## Cambiar o añadir frases
+
+Las frases están en `js/quotes.js`, una por línea entre comillas y terminada en coma. Puedes editarlas con
+el Bloc de notas; guarda el archivo en UTF-8 y vuelve a seleccionar el fondo en Wallpaper Engine.
 
 ## Probarlo en el navegador
 
 Abre `index.html` en Chrome o Edge: arranca con audio simulado. Haz clic o arrastra un archivo de audio
 para probarlo con una canción. También acepta opciones en la URL, por ejemplo
-`index.html?shape=ellipse&palette=neon&style=both`.
+`index.html?vizmode=rays&palette=neon&bgmode=grid`.
 
 ## Archivos
 
 | Archivo | Uso |
 |---|---|
 | `project.json` | Definición del fondo y de sus opciones para Wallpaper Engine |
-| `index.html`, `js/visualizer.js` | El visualizador (canvas 2D, sin dependencias) |
-| `js/silhouette.js` | Contorno de la silueta del logo a 11 separaciones (lo genera `../tools/silhouette_contours.py`) |
+| `index.html`, `js/visualizer.js` | El visualizador, el reloj y las frases (canvas 2D, sin dependencias) |
+| `js/quotes.js` | Las frases motivadoras |
+| `js/silhouette.js` | Contorno de la silueta del logo a 11 separaciones (lo genera `tools/silhouette_contours.py`) |
 | `assets/logo.png` | Logo con el fondo negro quitado (transparente, conserva el brillo exterior) |
+| `fonts/` | Tipografía Oswald del reloj y las frases (licencia SIL Open Font License, en `fonts/OFL.txt`) |
 | `preview.jpg` | Miniatura que muestra Wallpaper Engine |
 
-El contorno sale de la transparencia de `assets/logo.png` (píxeles con alfa > 50 %). Si cambias el logo,
-vuelve a generar `js/silhouette.js` con `python3 ../tools/silhouette_contours.py` (necesita numpy, scipy,
-scikit-image y Pillow) y revisa las constantes `LOGO_*` del principio de `js/visualizer.js`.
+Las 10 versiones se generan con `tools/build_variants.py` a partir de `tools/variants.json` (carpeta
+`wallpaper-engine/` del repositorio). El contorno sale de la transparencia de `assets/logo.png`; si cambias
+el logo, vuelve a generar `js/silhouette.js` con `python3 tools/silhouette_contours.py` (necesita numpy,
+scipy, scikit-image y Pillow) y revisa las constantes `LOGO_*` del principio de `js/visualizer.js`.

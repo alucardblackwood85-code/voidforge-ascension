@@ -1,0 +1,25 @@
+{
+  "_comment": "Versiones empaquetadas por build_variants.py. 'props' cambia los valores por defecto de project.json; la carpeta y el .zip llevan el mismo nombre para que no se pisen al descomprimir.",
+  "variants": [
+    { "name": "NL-01-Barras-Silueta", "title": "Next Level 01 · Barras en la silueta",
+      "props": { "vizmode": "ringbars", "palette": "spectrum", "bgmode": "nebula" } },
+    { "name": "NL-02-Ondas-Silueta", "title": "Next Level 02 · Ondas en la silueta",
+      "props": { "vizmode": "ringwaves", "palette": "nextlevel", "bgmode": "bokeh" } },
+    { "name": "NL-03-Ecualizador-Inferior", "title": "Next Level 03 · Ecualizador inferior",
+      "props": { "vizmode": "bottombars", "palette": "fire", "bgmode": "stage" } },
+    { "name": "NL-04-LED-Laterales", "title": "Next Level 04 · LED desde los laterales",
+      "props": { "vizmode": "sideled", "palette": "neon", "bgmode": "grid" } },
+    { "name": "NL-05-Ondas-Horizonte", "title": "Next Level 05 · Ondas de lado a lado",
+      "props": { "vizmode": "horizon", "palette": "ice", "bgmode": "nebula" } },
+    { "name": "NL-06-Ondas-Arriba-Abajo", "title": "Next Level 06 · Ondas desde arriba y abajo",
+      "props": { "vizmode": "curtains", "palette": "spectrum", "bgmode": "bokeh" } },
+    { "name": "NL-07-Rayos-de-Luz", "title": "Next Level 07 · Rayos de luz",
+      "props": { "vizmode": "rays", "palette": "fire", "bgmode": "nebula", "bgintensity": 35 } },
+    { "name": "NL-08-Pulsos", "title": "Next Level 08 · Pulsos con la forma del logo",
+      "props": { "vizmode": "pulses", "palette": "neon", "bgmode": "grid" } },
+    { "name": "NL-09-Cordillera", "title": "Next Level 09 · Cordillera",
+      "props": { "vizmode": "ridges", "palette": "nextlevel", "bgmode": "bokeh" } },
+    { "name": "NL-10-Orbita-Particulas", "title": "Next Level 10 · Órbita de partículas",
+      "props": { "vizmode": "orbit", "palette": "spectrum", "bgmode": "nebula" } }
+  ]
+}
