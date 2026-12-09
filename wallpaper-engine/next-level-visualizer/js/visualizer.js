@@ -43,7 +43,7 @@
     ringbars: { ring: true, area: [0, 1], quote: 'ring' },
     ringwaves: { ring: true, area: [0, 1], quote: 'ring' },
     bottombars: { ring: false, area: [0.12, 0.66], quote: 'top' },
-    sideled: { ring: false, area: [0, 1], quote: 'logo' },
+    sideled: { ring: false, area: [0, 1], quote: 'bottom' },
     horizon: { ring: false, area: [0, 1], quote: 'bottom' },
     curtains: { ring: false, area: [0.2, 0.8], quote: 'logo' },
     rays: { ring: false, area: [0, 1], quote: 'bottom' },
@@ -133,12 +133,15 @@
   const [bgNeb, nebctx] = mk();     // nebulosa a 1/8 de resolución (es solo un degradado difuso)
   const [auraMask, amctx] = mk();   // silueta difuminada del logo
   const [auraTint, atctx] = mk();   // silueta coloreada (cada fotograma)
+  const [logoCache, lcctx] = mk();  // logo ya reducido a su tamaño en pantalla
   const supportsFilter = typeof ctx.filter === 'string';
 
   // ---------------------------------------------------------------------------
   // Estado
   // ---------------------------------------------------------------------------
-  let W = 0, H = 0, dpr = 1, cx = 0, cy = 0;
+  // dpr: píxeles de lienzo por píxel CSS (para medidas del DOM).
+  // ps: escala visual respecto a 1080p, para que grosores y partículas se vean igual en 4K.
+  let W = 0, H = 0, dpr = 1, ps = 1, cx = 0, cy = 0;
   const logoImg = new Image();
   let logoReady = false;
   let bgImg = null;
@@ -161,6 +164,7 @@
   let modeReady = ''; // estilo ya inicializado (evita chispas antes del primer fotograma)
   let clockBox = null;       // rectángulo del reloj (px del lienzo) para no taparlo
   let quoteForceTop = false; // la frase no cabe junto al reloj: pasa arriba
+  let quoteBand = null;      // franja vertical de la frase (px del lienzo) para no taparla
   const sparks = [];
   let dust = [];
 
@@ -406,9 +410,12 @@
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // resolución nativa hasta 4K, aunque Windows use escalado de pantalla
+    const cssArea = Math.max(1, window.innerWidth * window.innerHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, 3, Math.max(1, Math.sqrt(3840 * 2400 / cssArea)));
     W = Math.max(1, Math.round(window.innerWidth * dpr));
     H = Math.max(1, Math.round(window.innerHeight * dpr));
+    ps = Math.max(dpr, Math.min(W, H * 16 / 9) / 1920);
     canvas.width = fx.width = bgBase.width = vig.width = W;
     canvas.height = fx.height = bgBase.height = vig.height = H;
     bloomLevels.forEach(([c], i) => {
@@ -526,8 +533,8 @@
     }
 
     const spacing = perimeter / N;
-    barW = Math.max(1, Math.min(48 * dpr, spacing * Math.max(5, cfg.barwidth) / 100));
-    minLen = barW * 0.35 + 1.5 * dpr;
+    barW = Math.max(1, Math.min(48 * ps, spacing * Math.max(5, cfg.barwidth) / 100));
+    minLen = barW * 0.35 + 1.5 * ps;
     for (const key in MODE_IMPL) if (MODE_IMPL[key].reset) MODE_IMPL[key].reset();
     modeReady = '';
     dirty.geo = false;
@@ -562,6 +569,23 @@
     dirty.bg = false;
   }
 
+  // El logo es una imagen grande (lista para 4K). Se reduce una sola vez, por mitades y en alta
+  // calidad, al tamaño máximo con que se dibuja (con el pulso), en vez de reescalarlo cada fotograma.
+  function buildLogoCache() {
+    const tw = Math.max(1, Math.ceil(logoW * pulseK)), th = Math.max(1, Math.ceil(tw * LOGO_ASPECT));
+    let src = logoImg, w = logoImg.naturalWidth, h = logoImg.naturalHeight;
+    while (w / 2 >= tw) {
+      const [c, g] = mk();
+      c.width = Math.ceil(w / 2); c.height = Math.ceil(h / 2);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(src, 0, 0, c.width, c.height);
+      src = c; w = c.width; h = c.height;
+    }
+    logoCache.width = tw; logoCache.height = th;
+    lcctx.imageSmoothingQuality = 'high';
+    lcctx.drawImage(src, 0, 0, tw, th);
+  }
+
   function buildAura() {
     if (!logoReady) return;
     const w = 420, h = Math.round(w * LOGO_ASPECT), pad = 70;
@@ -591,7 +615,7 @@
     sparks.push({
       x, y, vx: (dx - dy * jitter) * sp, vy: (dy + dx * jitter) * sp,
       life: 0, max: 0.45 + Math.random() * 0.9,
-      w: (0.8 + Math.random() * 1.6) * unit * dpr, tint: Math.random(), p,
+      w: (0.8 + Math.random() * 1.6) * unit, tint: Math.random(), p,
     });
   }
 
@@ -625,7 +649,7 @@
   function buildDust() {
     dust = [];
     if (cfg.particles) {
-      const count = Math.round((30 + 130 * cfg.particleamount / 100) * Math.min(2, (W * H) / (1920 * 1080 * dpr * dpr) + 0.4));
+      const count = Math.round((30 + 130 * cfg.particleamount / 100) * Math.min(2, (W * H) / (1920 * 1080 * ps * ps) + 0.4));
       for (let i = 0; i < count; i++) dust.push(newDust(true));
     }
     dirty.dust = false;
@@ -635,10 +659,10 @@
     const z = Math.random(); // profundidad: 0 lejos, 1 cerca
     return {
       x: Math.random() * W,
-      y: anywhere ? Math.random() * H : H + 20 * dpr,
+      y: anywhere ? Math.random() * H : H + 20 * ps,
       z,
-      r: (0.5 + z * z * 2.6) * dpr,
-      vy: -(4 + z * 26) * dpr,
+      r: (0.5 + z * z * 2.6) * ps,
+      vy: -(4 + z * 26) * ps,
       ph: Math.random() * Math.PI * 2,
       tint: Math.random(),
     };
@@ -648,8 +672,8 @@
     const speed = 1 + Math.min(4, energyEnv * 5);
     for (const d of dust) {
       d.y += d.vy * dt * speed;
-      d.x += Math.sin(time * 0.3 + d.ph) * (3 + d.z * 8) * dpr * dt;
-      if (d.y < -20 * dpr) Object.assign(d, newDust(false));
+      d.x += Math.sin(time * 0.3 + d.ph) * (3 + d.z * 8) * ps * dt;
+      if (d.y < -20 * ps) Object.assign(d, newDust(false));
     }
   }
 
@@ -754,7 +778,7 @@
         this.scroll = (this.scroll + dt * (0.18 + Math.min(1.5, energyEnv * 2.5))) % 1;
         const hyB = H * 0.66, hyT = H * 0.34, x0 = W / 2;
         const c = accent, a = 0.42 * I;
-        ctx.lineWidth = Math.max(1, 1.2 * dpr);
+        ctx.lineWidth = Math.max(1, 1.2 * ps);
         for (const floor of [true, false]) {
           const hy = floor ? hyB : hyT, edge = floor ? H : 0, k = floor ? 1 : 0.55;
           const gr = ctx.createLinearGradient(0, hy, 0, edge);
@@ -1006,7 +1030,7 @@
       for (let k = 0; k < N; k++) { this.bx[k] = cx + ox + baseX[k] * S; this.by[k] = cy + oy + baseY[k] * S; }
       g.beginPath();
       traceSmooth(g, this.bx, this.by, N);
-      g.lineWidth = 1.5 * dpr;
+      g.lineWidth = 1.5 * ps;
       g.strokeStyle = ringGradient(g, 0, 0.45, 0.2, ox, oy);
       g.stroke();
       for (let li = 0; li < this.layers.length; li++) {
@@ -1022,7 +1046,7 @@
         }
         g.beginPath();
         traceSmooth(g, this.xs, this.ys, N);
-        g.lineWidth = L.width * dpr * Math.sqrt(unit);
+        g.lineWidth = L.width * Math.sqrt(ps * unit);
         g.strokeStyle = ringGradient(g, L.p, 0.95, 0.35, ox, oy);
         g.stroke();
       }
@@ -1035,7 +1059,7 @@
       this.M = Math.max(24, Math.min(200, Math.round(cfg.barcount / 2)));
       this.x0 = W * 0.035; this.x1 = W * 0.965;
       this.sp = (this.x1 - this.x0) / this.M;
-      this.bw = Math.max(2 * dpr, this.sp * Math.max(10, cfg.barwidth) / 100);
+      this.bw = Math.max(2 * ps, this.sp * Math.max(10, cfg.barwidth) / 100);
       this.base = H * 0.885;
       this.maxH = H * 0.28 * (cfg.barlength / 65);
       if (!this.val || this.val.length !== this.M) { this.val = new Float32Array(this.M); this.peak = new Float32Array(this.M); this.hold = new Float32Array(this.M); }
@@ -1066,7 +1090,7 @@
       g.lineCap = 'round';
       // línea de suelo
       g.fillStyle = sideGradient(g, 0, 0.55, 0.3, this.x0, this.x1);
-      g.fillRect(this.x0, base + this.bw * 0.7, this.x1 - this.x0, Math.max(1, 1.5 * dpr));
+      g.fillRect(this.x0, base + this.bw * 0.7, this.x1 - this.x0, Math.max(1, 1.5 * ps));
       // reflejo
       g.globalAlpha = 0.22;
       g.lineWidth = this.bw;
@@ -1133,10 +1157,15 @@
       if (clockBox && (clockBox.x0 < cx - reach || clockBox.x1 > cx + reach)) {
         if (clockBox.y1 < cy) top = clockBox.y1; else bot = H - clockBox.y0;
       }
+      // la frase ocupa casi todo el ancho: las columnas terminan antes de llegar a ella
+      if (quoteBand) {
+        if (quoteBand.y0 > cy) bot = Math.max(bot, H - quoteBand.y0);
+        else top = Math.max(top, quoteBand.y1);
+      }
       const half = Math.max(H * 0.18, Math.min(H * 0.37, cy - top - H * 0.03, H - bot - H * 0.03 - cy));
       const R = this.R, span = half * 2, rowH = span / R, bh = rowH * 0.62;
       const outer = W * 0.025, inner = sw * S + W * 0.02, L = Math.max(10, cx - inner - outer);
-      const segW = Math.max(4 * dpr, bh * 1.35), gap = Math.max(2 * dpr, bh * 0.38);
+      const segW = Math.max(4 * ps, bh * 1.35), gap = Math.max(2 * ps, bh * 0.38);
       const count = Math.max(4, Math.floor(L / (segW + gap)));
       return { R, rowH, bh, outer, segW, gap, count, top: cy - span / 2 };
     },
@@ -1196,7 +1225,7 @@
     ],
     reset() { this.n = 0; },
     prep(S) {
-      const step = 5 * dpr, n = Math.ceil(W / step) + 1;
+      const step = 5 * ps, n = Math.ceil(W / step) + 1;
       if (n !== this.n) { this.n = n; this.v = new Float32Array(n); this.env = new Float32Array(n); this.xs = new Float32Array(n); this.ys = new Float32Array(n); }
       const inner = sw * S * 0.5;
       for (let i = 0; i < n; i++) {
@@ -1242,7 +1271,7 @@
         g.beginPath();
         g.moveTo(this.xs[0], this.ys[0]);
         traceSmoothOpen(g, this.xs, this.ys, this.n);
-        g.lineWidth = L.w * dpr * Math.sqrt(unit);
+        g.lineWidth = L.w * Math.sqrt(ps * unit);
         g.strokeStyle = sideGradient(g, L.p, 0.95, 0.3);
         g.stroke();
       }
@@ -1259,7 +1288,7 @@
     reset() { this.n = 0; },
     update() { this.prep(); },
     prep() {
-      const step = 8 * dpr, n = Math.ceil(W / step) + 1;
+      const step = 8 * ps, n = Math.ceil(W / step) + 1;
       if (n !== this.n) { this.n = n; this.raw = [new Float32Array(n), new Float32Array(n)]; this.b = new Float32Array(n); this.xs = new Float32Array(n); this.ys = new Float32Array(n); }
       for (let i = 0; i < n; i++) {
         const x = Math.min(W, i * step), t = Math.abs(x - cx) / (W / 2), ch = x < cx ? 0 : 1;
@@ -1303,7 +1332,7 @@
           g.beginPath();
           g.moveTo(this.xs[0], this.ys[0]);
           traceSmoothOpen(g, this.xs, this.ys, this.n);
-          g.lineWidth = (1 + li * 0.6) * dpr * Math.sqrt(unit);
+          g.lineWidth = (1 + li * 0.6) * Math.sqrt(ps * unit);
           g.strokeStyle = sideGradient(g, L.p, 0.45 + li * 0.25, 0.35);
           g.stroke();
         }
@@ -1418,7 +1447,7 @@
         g.beginPath();
         traceSmooth(g, this.xs, this.ys, N);
         const bassN = Math.min(1, bassEnv * 1.25);
-        g.lineWidth = (pass ? 1.2 : 2 + 3 * bassN) * dpr * Math.sqrt(unit);
+        g.lineWidth = (pass ? 1.2 : 2 + 3 * bassN) * Math.sqrt(ps * unit);
         g.strokeStyle = ringGradient(g, pass * 0.1, pass ? 0.45 : 0.95, 0.35, ox, oy);
         g.stroke();
       }
@@ -1474,7 +1503,7 @@
         g.fill();
         g.beginPath();
         for (let i = 0; i < P; i++) { if (i) g.lineTo(R.x(i), R.yb - vals[i] * R.a); else g.moveTo(R.x(i), R.yb - vals[i] * R.a); }
-        g.lineWidth = (2.2 - 1.4 * R.z) * dpr * Math.sqrt(unit);
+        g.lineWidth = (2.2 - 1.4 * R.z) * Math.sqrt(ps * unit);
         g.strokeStyle = rgba(mix(tone(posP(R.z) * 2), WHITE, 0.25 * (1 - R.z)), 1 - 0.8 * R.z);
         g.stroke();
       }
@@ -1493,7 +1522,7 @@
         this.parts.push({
           s: Math.random(), l: shell / 3 + (Math.random() - 0.5) * 0.07,
           spd: (0.05 - shell * 0.009 + Math.random() * 0.012) * (shell % 2 ? -1 : 1),
-          r: (0.8 + Math.random() * 1.8) * dpr, ph: Math.random() * Math.PI * 2, px: NaN, py: NaN,
+          r: (0.8 + Math.random() * 1.8) * ps, ph: Math.random() * Math.PI * 2, px: NaN, py: NaN,
         });
       }
       this.count = count;
@@ -1608,7 +1637,7 @@
   function quoteHeightCss() {
     const vw = window.innerWidth, vh = window.innerHeight;
     const font = Math.min(vh * 0.056, vw * 0.0315) * Math.max(0.3, cfg.quotesize / 100);
-    return font * (1.25 * (vw < vh ? 2 : 1) + 1.1) + 4;
+    return font * (1.25 * (vw < vh ? 2 : 1) + 1.1) + 2 * Math.max(2, vh * 0.00185);
   }
 
   // Frase arriba: a la altura del reloj si cabe a su lado (estrechándola), si no, debajo de él
@@ -1618,7 +1647,7 @@
     if (cfg.clockpos === 'topcenter') return { top: c.bottom + vh * 0.025, width: 0 };
     const side = cfg.clockpos.endsWith('right') ? vw - c.left : c.right;
     const avail = vw - 2 * (side + vw * 0.025);
-    if (avail >= Math.min(vw * 0.84, 1620)) return { top: vh * 0.06, width: 0 };
+    if (avail >= Math.min(vw * 0.84, vh * 1.5)) return { top: vh * 0.06, width: 0 };
     if (avail >= vw * 0.4) return { top: vh * 0.06, width: avail };
     return { top: c.bottom + vh * 0.025, width: 0 };
   }
@@ -1709,6 +1738,11 @@
     if (pos === 'bottom') quoteEl.style.bottom = '7vh';
     else if (pos !== 'top') quoteEl.style.top = `${top / dpr}px`;
     fitQuote();
+    const qh = quoteHeightCss() * dpr;
+    if (!cfg.quotes) quoteBand = null;
+    else if (pos === 'bottom') quoteBand = { y0: H - window.innerHeight * 0.07 * dpr - qh, y1: H - window.innerHeight * 0.07 * dpr };
+    else if (pos === 'top') { const y0 = (parseFloat(quoteEl.style.top) || window.innerHeight * 0.06) * dpr; quoteBand = { y0, y1: y0 + qh }; }
+    else quoteBand = { y0: top, y1: top + qh };
   }
 
   function updateAccentCss(now) {
@@ -1753,13 +1787,14 @@
     if (dirty.pal) buildPalette();
     if (dirty.bg) buildBackground();
     if (dirty.aura) buildAura();
+    if (logoReady && logoCache.width !== Math.max(1, Math.ceil(logoW * pulseK))) buildLogoCache();
     if (dirty.dust) buildDust();
 
     const bassN = Math.min(1, bassEnv * 1.25);
     const S = curS;
     let ox = 0, oy = 0;
     if (cfg.shake && shakeAmp > 0.01) {
-      const a = shakeAmp * 7 * unit * dpr;
+      const a = shakeAmp * 7 * unit;
       ox = (Math.random() * 2 - 1) * a;
       oy = (Math.random() * 2 - 1) * a;
     }
@@ -1839,7 +1874,7 @@
       }
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(logoImg, cx + ox - lw / 2, cy + oy - lh / 2, lw, lh);
+      ctx.drawImage(logoCache, cx + ox - lw / 2, cy + oy - lh / 2, lw, lh);
     }
   }
 

@@ -25,6 +25,10 @@ cambian solas y fondos animados.
 - **Frases motivadoras**: 152 frases que rotan solas (cada 5 minutos por defecto, configurable de 1 a 30)
   con una transición suave, sin repetirse hasta haberlas mostrado todas. Van en letra grande y en una sola
   línea: si una frase es larga, la letra se reduce un poco para que quepa.
+- **Listo para 4K**: dibuja a la resolución nativa de la pantalla (hasta 3840×2160, también con el
+  escalado de Windows activado) y el logo es una imagen de 3375×1848 ampliada con IA (Real-ESRGAN), de
+  modo que se ve nítido en 4K. Grosores de línea, partículas, reloj y frases escalan con la resolución,
+  así que en 1080p y en 4K se ve igual de proporcionado.
 - **Colores que cambian poco a poco** en un degradado suave (mezclados en OKLab para que no haya saltos ni
   tonos grisáceos). Cinco paletas: espectro, azules Next Level, neón, fuego y hielo. O colores fijos.
 - El logo **late con el bajo** y tiene un aura del color actual; chispas en cada golpe de bajo, polvo
@@ -102,7 +106,7 @@ para probarlo con una canción. También acepta opciones en la URL, por ejemplo
 | `index.html`, `js/visualizer.js` | El visualizador, el reloj y las frases (canvas 2D, sin dependencias) |
 | `js/quotes.js` | Las frases motivadoras |
 | `js/silhouette.js` | Contorno de la silueta del logo a 11 separaciones (lo genera `tools/silhouette_contours.py`) |
-| `assets/logo.png` | Logo con el fondo negro quitado (transparente, conserva el brillo exterior) |
+| `assets/logo.png` | Logo de 3375×1848 ampliado ×4 con Real-ESRGAN y reducido a ×3, con el fondo negro quitado (transparente, conserva el brillo exterior) |
 | `fonts/` | Tipografías Michroma (reloj) y Oswald (frases), con licencia SIL Open Font License (`fonts/OFL.txt`) |
 | `preview.jpg` | Miniatura que muestra Wallpaper Engine |
 
