@@ -136,6 +136,9 @@ func _view(id: String) -> Control:
 		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 		bg.modulate = Color(0.8, 0.85, 0.95)
 		stack.add_child(bg)
+		var lights := HangarLights.new()
+		lights.set_anchors_preset(Control.PRESET_FULL_RECT)
+		stack.add_child(lights)
 	var spin := ShipSpin.make(id, Vector2(420, 360), 0.82)
 	spin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	spin.tooltip_text = "Arrastra para girar la nave"
