@@ -384,7 +384,7 @@ const BIOMES := {
 	"prismaticos_catedral": {
 		"name": "Catedral de Cristal", "faction": "Legión Prismática", "theme": "prismaticos", "min_level": 21, "temper": 550.0,
 		"desc": "Santuario de la Legión: francotiradores, artillería y arcontes.", "hazards": "Paredes energéticas, disparos lejanos.",
-		"bg": Color("081220"), "rock": Color("34506a"), "rock_edge": Color("a8e0ff"), "border": Color(0.6, 0.9, 1.0),
+		"bg": Color("081220"), "bg_dim": 0.6, "rock": Color("34506a"), "rock_edge": Color("a8e0ff"), "border": Color(0.6, 0.9, 1.0),
 		"enemies": {"orbe_lambda": 25, "lanza_solaris": 20, "golem_faceta": 20, "arconte_espectral": 20, "corona_lumen": 15},
 		"elites": ["catedral_prismatica", "arconte_espectral"],
 		"resources": {"xenocristal": 40, "vidrio_estelar": 30, "polvo_cuantico": 15, "aetherium": 5},
@@ -416,7 +416,7 @@ const BIOMES := {
 	"leviatan_corazon": {
 		"name": "Corazón Leviatán", "faction": "Dominio Leviatán", "theme": "leviatan", "min_level": 37, "temper": 600.0,
 		"desc": "Dentro del Leviatán Génesis: sus guardianes más antiguos.", "hazards": "Zonas vivas, devoradores.",
-		"bg": Color("030812"), "rock": Color("1a2440"), "rock_edge": Color("6a7ad0"), "border": Color(0.5, 0.6, 1.0),
+		"bg": Color("030812"), "bg_dim": 0.75, "rock": Color("1a2440"), "rock_edge": Color("6a7ad0"), "border": Color(0.5, 0.6, 1.0),
 		"enemies": {"sangre_quasar": 25, "custodio_abisal": 20, "nexo_devorador": 20, "pastor_nidos": 20, "heraldo_singular": 15},
 		"elites": ["leviatan_genesis", "heraldo_singular"],
 		"resources": {"neutronio": 8, "osmio": 25, "antimateria": 4, "bioaleacion": 30, "gel_entropico": 25},

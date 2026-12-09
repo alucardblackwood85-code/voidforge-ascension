@@ -376,7 +376,9 @@ func _minimap(r: Rect2, full: bool = false) -> void:
 	# Fondo: la imagen del bioma ocupando todo el mapa.
 	var tex := _mm_texture()
 	if tex:
-		canvas.draw_texture_rect(tex, mrect, false, Color(1.35, 1.35, 1.45, 1.0))
+		# Se aclara para leerse en el panel pequeño; los fondos luminosos se atenúan con su "bg_dim".
+		var k := 1.35 * float(sector.biome.get("bg_dim", 1.0))
+		canvas.draw_texture_rect(tex, mrect, false, Color(k, k, k * 1.07, 1.0))
 	else:
 		canvas.draw_rect(mrect, Color(0.1, 0.13, 0.2, 0.8))
 	# Obstáculos (rocas y depósitos) a escala: la ruta automática los esquiva.
