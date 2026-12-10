@@ -1933,7 +1933,7 @@
       });
     },
     explode(r) {
-      const s = r.s, kind = Math.random(), K = Math.round((45 + 95 * s) * (0.55 + cfg.particleamount / 100 * 0.9));
+      const s = r.s, kind = Math.random(), K = Math.round((75 + 90 * s) * (0.55 + cfg.particleamount / 100 * 0.9));
       const ring = kind < 0.3, willow = kind > 0.82;
       const v0 = H * (0.24 + 0.26 * s) * (willow ? 0.7 : 1);
       const parts = [];
@@ -1944,7 +1944,7 @@
       }
       this.bursts.push({
         parts, x: r.x, y: r.y, age: 0, life: (willow ? 2.6 : 1.5) + Math.random() * 0.6, willow,
-        p: r.p, two: Math.random() < 0.4, w: (2 + s * 2.2) * Math.sqrt(ps * unit),
+        p: r.p, two: Math.random() < 0.4, w: (2.6 + s * 2.2) * Math.sqrt(ps * unit),
       });
     },
     update(dt) {
@@ -1989,11 +1989,10 @@
           g.fillStyle = fl;
           g.fillRect(b.x + ox - fr, b.y + oy - fr, fr * 2, fr * 2);
         }
-        const base = Math.pow(1 - t, b.willow ? 0.9 : 1.2) * (0.8 + 0.4 * energy);
+        const base = Math.pow(1 - t, b.willow ? 0.8 : 1.1) * (1 + 0.3 * energy);
         const c1 = b.willow ? mix(tone(b.p * spreadK()), [1, 0.82, 0.45], 0.6) : mix(tone(b.p * spreadK()), WHITE, 0.2);
         const c2 = b.two ? mix(tone(b.p * spreadK() + 0.33), WHITE, 0.3) : c1;
         const k = b.willow ? 0.1 : 0.06;
-        g.lineWidth = b.w * (1 - 0.5 * t);
         for (let half = 0; half < 2; half++) {
           const paths = [];
           for (let a = 0; a < ALPHA_STEPS; a++) paths.push(new Path2D());
@@ -2006,6 +2005,10 @@
             paths[a].lineTo(p.x - p.vx * k + ox, p.y - p.vy * k + oy);
           }
           g.strokeStyle = rgba(half ? c2 : c1);
+          // halo ancho y tenue + trazo central
+          g.lineWidth = b.w * (1 - 0.5 * t) * 2.8;
+          for (let a = 0; a < ALPHA_STEPS; a++) { g.globalAlpha = 0.2 * (a + 1) / ALPHA_STEPS; g.stroke(paths[a]); }
+          g.lineWidth = b.w * (1 - 0.5 * t);
           for (let a = 0; a < ALPHA_STEPS; a++) { g.globalAlpha = (a + 1) / ALPHA_STEPS; g.stroke(paths[a]); }
         }
         g.globalAlpha = 1;
@@ -2059,7 +2062,7 @@
       dx /= l; dy /= l;
       const tx = dx > 0.01 ? (W - bx) / dx : dx < -0.01 ? bx / -dx : 1e9;
       const ty = dy > 0.01 ? (H - by) / dy : dy < -0.01 ? by / -dy : 1e9;
-      const L = Math.min(tx, ty) * (0.4 + 0.55 * Math.random()) * (0.65 + 0.35 * strength);
+      const L = Math.min(tx, ty) * (0.45 + 0.5 * Math.random()) * (0.8 + 0.2 * strength);
       const main = this.path(bx, by, bx + dx * L, by + dy * L, 0.17, 7), br = [];
       const nb = 1 + Math.floor(strength * 3 * Math.random() + strength);
       for (let b = 0; b < nb; b++) {
@@ -2067,7 +2070,7 @@
         const a = Math.atan2(dy, dx) + (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.6), bl = L * (0.15 + Math.random() * 0.3);
         br.push(this.path(main[i], main[i + 1], main[i] + Math.cos(a) * bl, main[i + 1] + Math.sin(a) * bl, 0.22, 5));
       }
-      this.bolts.push({ pts: main, br, age: 0, life: 0.2 + 0.28 * strength, w: 1 + strength, p: ringP(arcU[k]), big: true });
+      this.bolts.push({ pts: main, br, age: 0, life: 0.24 + 0.24 * strength, w: 1.5 + strength, p: ringP(arcU[k]), big: true });
     },
     // arco corto que salta entre dos puntos cercanos del contorno, por fuera del logo
     crawl() {
@@ -2124,7 +2127,7 @@
         const t = b.age / b.life, fl = (0.6 + 0.4 * Math.random()) * Math.pow(1 - t, 0.6);
         const c = tone(b.p), core = mix(c, WHITE, 0.8);
         if (b.big && b.age < 0.07) flash = Math.max(flash, b.w * 0.5);
-        this.stroke(g, b.pts, (b.big ? 9 : 4) * b.w * lw, c, 0.22 * fl);
+        this.stroke(g, b.pts, (b.big ? 9 : 4) * b.w * lw, c, 0.3 * fl);
         this.stroke(g, b.pts, (b.big ? 1.8 : 1.1) * b.w * lw, core, 0.95 * fl);
         for (const p of b.br) {
           this.stroke(g, p, 5 * b.w * lw, c, 0.16 * fl);
