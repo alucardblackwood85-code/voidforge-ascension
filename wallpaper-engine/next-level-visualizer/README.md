@@ -53,6 +53,15 @@ cambian solas y fondos animados.
   tonos grisáceos). Cinco paletas: espectro, azules Next Level, neón, fuego y hielo. O colores fijos.
 - El logo **late con el bajo** y tiene un aura del color actual; chispas en cada golpe de bajo, polvo
   flotante y resplandor.
+- **Rotación automática de estilos (Mix)**: pasa por los 20 estilos en orden aleatorio, cambiando cada
+  30 minutos por defecto (configurable de 1 a 120), con un fundido a negro de menos de 2 segundos. No repite
+  ningún estilo hasta haber mostrado los 20. Cada estilo llega con sus colores, su fondo y su logo (clásico
+  en los estilos 1 a 10 y plano en los 11 a 20), igual que en su versión suelta; las frases siguen su propio
+  ritmo (cada 5 minutos) y el reloj no se mueve.
+- **Panel con la canción que suena**: portada del álbum, título, artista, álbum y barra de progreso de lo
+  que reproduces en Spotify (o en cualquier reproductor que aparezca en los controles multimedia de
+  Windows). Se pone solo en la esquina que no tape el reloj, la frase ni el logo; se oculta cuando no hay
+  nada sonando y muestra *En pausa* si pausas.
 - El reloj, la frase y el logo se colocan solos para no taparse entre sí, también con la pantalla en vertical.
 - Respeta el límite de FPS de Wallpaper Engine y se pausa cuando Wallpaper Engine lo pausa.
 
@@ -68,7 +77,8 @@ cambian solas y fondos animados.
 4. Selecciónalo y ajusta las opciones en el panel de la derecha.
 
 Cada versión tiene un nombre de carpeta y un título distintos, así que puedes instalar las 20 a la vez y
-probarlas una por una. Las versiones 01 a 10 llevan el logo clásico (con brillo) y las 11 a 20 el logo
+probarlas una por una. **`NL-00-Mix-20-Estilos`** reúne las 20: trae los dos logos y arranca con la
+rotación automática y el panel de la canción encendidos. Las versiones 01 a 10 llevan el logo clásico (con brillo) y las 11 a 20 el logo
 plano (NEXT azul, LEVEL blanco y mancuerna con contorno blanco). Todas tienen todas las opciones: solo
 cambian el logo y los valores con los que arrancan (estilo, paleta y fondo), así que desde cualquiera
 puedes pasar a cualquiera de los 20 estilos.
@@ -77,6 +87,18 @@ puedes pasar a cualquiera de los 20 estilos.
 
 Copia la carpeta nueva encima de la que ya tenías en `myprojects` (reemplazando los archivos) y vuelve a
 seleccionar el fondo. Si no ves los cambios o las opciones nuevas, reinicia Wallpaper Engine.
+
+### Panel de la canción (Spotify)
+
+No hace falta iniciar sesión ni dar permisos a Spotify: Wallpaper Engine lee la canción del control
+multimedia de Windows (el mismo que aparece al subir el volumen). Requisitos:
+
+- Windows 10 (versión 1809 o posterior) o Windows 11.
+- La aplicación de escritorio de Spotify (o Spotify en Chrome/Edge, YouTube Music, etc.).
+- En Wallpaper Engine → **Ajustes → General**, *Media integration support* activado (viene activado).
+  Si allí pusiste Spotify en la lista de bloqueo (*Media blocklist*), quítalo.
+
+Algunos reproductores no envían la duración: en ese caso el panel se muestra sin barra de progreso.
 
 ### Si el visualizador no se mueve
 
@@ -88,7 +110,8 @@ seleccionar el fondo. Si no ves los cambios o las opciones nuevas, reinicia Wall
 
 | Opción | Qué hace |
 |---|---|
-| Estilo del visualizador | Uno de los 20 estilos de arriba |
+| Estilo del visualizador | Uno de los 20 estilos de arriba (con la rotación encendida, elegir uno lo muestra ya y la cuenta vuelve a empezar) |
+| Rotación automática de estilos | Mezcla los 20 estilos al azar; *Cambiar de estilo cada* 1-120 minutos (30 por defecto). Con *cambiar también colores, fondo y logo* cada estilo llega con su aspecto original; si lo apagas, solo cambia el estilo. Al apagar la rotación vuelve lo que tenías elegido |
 | Modo de color | Ciclo de colores (cambia solo, poco a poco) o colores fijos |
 | Paleta del ciclo | Espectro (arcoíris suave), azules Next Level, neón, fuego o hielo |
 | Velocidad del cambio de color | 20 = una vuelta completa a la paleta en ~1 minuto; 0 = se queda quieta |
@@ -98,6 +121,7 @@ seleccionar el fondo. Si no ves los cambios o las opciones nuevas, reinicia Wall
 | Color de fondo, luz reactiva, imagen de fondo | Color base, luz que late con el bajo detrás del logo, imagen tuya con ajuste de oscurecido |
 | Mostrar reloj | Formato 12/24 h, segundos, fecha, posición y tamaño |
 | Mostrar frases motivadoras | Cada cuántos minutos cambia (1-30), posición (automática, debajo del logo, arriba o abajo) y tamaño |
+| Mostrar la canción que suena | Panel con portada, título, artista y álbum; posición (automática o una esquina) y tamaño |
 | Forma del contorno | Silueta del logo, rectángulo redondeado, elipse o círculo (estilos 1, 2, 8 y 10) |
 | Suavizado de la silueta | 0 = pegado al contorno exacto; más alto = curva más suave |
 | Posición de los graves | A los lados (salen de los discos) o arriba y abajo |
@@ -129,13 +153,14 @@ para probarlo con una canción. También acepta opciones en la URL, por ejemplo
 | `index.html`, `js/visualizer.js` | El visualizador, el reloj y las frases (canvas 2D, sin dependencias) |
 | `js/quotes.js` | Las frases motivadoras |
 | `js/silhouette.js` | Contorno de la silueta del logo a 11 separaciones y medidas del logo (lo genera `tools/silhouette_contours.py`) |
+| `js/logos.js` | Qué logos trae la versión; el Mix añade `assets/logo-plano.png` y `js/silhouette-plano.js` |
 | `assets/logo.png` | El logo con fondo transparente, ampliado ×4 con Real-ESRGAN: el clásico mide 3375×1848 (conserva el brillo exterior) y el plano 3400×1301 |
 | `fonts/` | Tipografías Michroma (reloj) y Oswald (frases), con licencia SIL Open Font License (`fonts/OFL.txt`) |
 | `preview.jpg` | Miniatura que muestra Wallpaper Engine |
 
 Las 20 versiones se generan con `tools/build_variants.py` a partir de `tools/variants.json` (carpeta
 `wallpaper-engine/` del repositorio); las que llevan `"logo": "plano"` toman `logo.png` y `silhouette.js`
-de `logos/plano/`. El contorno sale de la transparencia del logo; si cambias el logo, vuelve a generar su
+de `logos/plano/`, y el Mix (`"logos": ["clasico", "plano"]`) lleva los dos. El contorno sale de la transparencia del logo; si cambias el logo, vuelve a generar su
 silueta con `python3 tools/silhouette_contours.py logo.png silhouette.js` (necesita numpy, scipy,
 scikit-image y Pillow). El visualizador lee las medidas del logo (proporción y tamaño de la parte opaca)
 de ese mismo archivo, así que no hay que tocar `js/visualizer.js`.

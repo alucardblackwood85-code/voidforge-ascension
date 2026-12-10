@@ -17,11 +17,17 @@
   // Logo: assets/logo.png (logo opaco centrado y fondo transparente). Sus medidas vienen en
   // js/silhouette.js, generado junto con el contorno; cada versión puede llevar otro logo.
   // ---------------------------------------------------------------------------
-  const LOGO_SRC = 'assets/logo.png';
-  const LOGO_INFO = (window.NL_SILHOUETTE && window.NL_SILHOUETTE.logo) || { aspect: 616 / 1125, solidW: 1083 / 1125, solidH: 0.364 };
-  const LOGO_ASPECT = LOGO_INFO.aspect;   // alto / ancho de la imagen
-  const LOGO_SOLID_W = LOGO_INFO.solidW;  // fracción del ancho ocupada por el logo opaco
-  const LOGO_SOLID_H = LOGO_INFO.solidH;  // medio alto del logo opaco, en unidades de medio ancho
+  // Logos de esta versión. js/logos.js (lo escribe build_variants.py) dice la imagen y la silueta de
+  // cada uno; el primero es el de arranque. Sin ese archivo: assets/logo.png con js/silhouette.js.
+  const LOGO_SETS = {};
+  for (const [name, set] of Object.entries(window.NL_LOGO_SETS || {})) {
+    if (set && window[set.sil]) LOGO_SETS[name] = { src: set.src, sil: window[set.sil] };
+  }
+  if (!Object.keys(LOGO_SETS).length) LOGO_SETS.main = { src: 'assets/logo.png', sil: window.NL_SILHOUETTE };
+  let logoSet = Object.keys(LOGO_SETS)[0];
+  let LOGO_ASPECT = 616 / 1125;   // alto / ancho de la imagen
+  let LOGO_SOLID_W = 1083 / 1125; // fracción del ancho ocupada por el logo opaco
+  let LOGO_SOLID_H = 0.364;       // medio alto del logo opaco, en unidades de medio ancho
 
   // Formas geométricas alternativas, en unidades de medio ancho del logo opaco
   const SHAPES = {
@@ -115,6 +121,12 @@
     quoteinterval: 5,
     quotepos: 'auto',
     quotesize: 100,
+    rotate: false,
+    rotateminutes: 30,
+    rotatelooks: true,
+    media: false,
+    mediapos: 'auto',
+    mediasize: 100,
   };
 
   // tipo de cada opción → cómo se interpreta y qué hay que reconstruir
@@ -132,6 +144,8 @@
     clock: ['bool', 'overlay'], clockformat: ['str', 'overlay'], clockseconds: ['bool', 'overlay'],
     clockdate: ['bool', 'overlay'], clockpos: ['str', 'overlay'], clocksize: ['num', 'overlay'],
     quotes: ['bool', 'overlay'], quoteinterval: ['num', ''], quotepos: ['str', 'overlay'], quotesize: ['num', 'overlay'],
+    rotate: ['bool', ''], rotateminutes: ['num', ''], rotatelooks: ['bool', ''],
+    media: ['bool', 'media'], mediapos: ['str', 'media'], mediasize: ['num', 'media'],
   };
 
   // ---------------------------------------------------------------------------
@@ -157,17 +171,19 @@
   // dpr: píxeles de lienzo por píxel CSS (para medidas del DOM).
   // ps: escala visual respecto a 1080p, para que grosores y partículas se vean igual en 4K.
   let W = 0, H = 0, dpr = 1, ps = 1, cx = 0, cy = 0;
-  const logoImg = new Image();
+  const logoImgs = {};
+  let logoImg = null;
   let logoReady = false;
   let bgImg = null;
-  const SIL = decodeSilhouette(window.NL_SILHOUETTE);
+  let SIL = null;
+  setLogoShape(logoSet);
 
   let mode = MODES.ringbars;
   let logoW = 0, logoH = 0, sw = 0, unit = 1, pulseK = 1.08, ringEy = 0.4, lenK = 0.5;
   let N = 0, barW = 4, minLen = 2, maxLen = 100;
   // contorno alrededor del logo: base, normal y posición en cuadrantes (u: 0 der., 1 abajo, 2 izq., 3 arriba)
   let baseX, baseY, normX, normY, arcU;
-  const dirty = { geo: true, bg: true, aura: true, dust: true, pal: true, overlay: true, clock: true };
+  const dirty = { geo: true, bg: true, aura: true, dust: true, pal: true, overlay: true, clock: true, media: true };
 
   const audio = new Float32Array(128);
   const stL = new Float32Array(64), stR = new Float32Array(64);     // espectro suavizado en el tiempo
@@ -288,6 +304,15 @@
       for (const key in props) {
         if (props[key] && 'value' in props[key]) applyProp(key, props[key].value);
       }
+      if (rot.active) {
+        for (const k of ROT_KEYS) if (props[k] && 'value' in props[k]) rot.saved[k] = cfg[k];
+        if (props.rotate) applyPreset(rot.current); // carga inicial: mantiene el aspecto del estilo que está sonando
+        else if (props.vizmode) { // el usuario eligió un estilo a mano: se queda el tiempo completo
+          if (rot.phase === 'out') rot.target = cfg.vizmode;
+          else applyPreset(cfg.vizmode);
+          rot.since = performance.now();
+        }
+      }
     },
     applyGeneralProperties(props) {
       if (props.fps !== undefined) fpsLimit = Math.max(0, Number(props.fps) || 0);
@@ -370,6 +395,24 @@
   // ---------------------------------------------------------------------------
   // Geometría
   // ---------------------------------------------------------------------------
+  // medidas y silueta de un logo (las imágenes se cargan en init)
+  function setLogoShape(name) {
+    const sil = LOGO_SETS[name].sil, info = sil && sil.logo;
+    if (info) { LOGO_ASPECT = info.aspect; LOGO_SOLID_W = info.solidW; LOGO_SOLID_H = info.solidH; }
+    SIL = decodeSilhouette(sil);
+  }
+
+  // cambia de logo (rotación automática): imagen, silueta y todo lo que depende de ellas
+  function useLogo(name) {
+    if (!LOGO_SETS[name] || name === logoSet) return;
+    logoSet = name;
+    setLogoShape(name);
+    logoImg = logoImgs[name] || null;
+    logoReady = !!(logoImg && logoImg.complete && logoImg.naturalWidth);
+    logoCache.width = 1; // fuerza a reducir de nuevo la imagen
+    dirty.geo = dirty.aura = true;
+  }
+
   function decodeSilhouette(d) {
     if (!d || !d.data) return null;
     const bin = atob(d.data), n = bin.length >> 1, data = new Float32Array(n);
@@ -1720,6 +1763,7 @@
     const boxes = [];
     if (clockBox) boxes.push(clockBox);
     if (quoteBand && quoteBand.x1 > quoteBand.x0) boxes.push(quoteBand);
+    if (mediaBox) boxes.push(mediaBox);
     if (!boxes.length) return;
     g.save();
     g.globalCompositeOperation = 'destination-out';
@@ -2631,6 +2675,96 @@
   };
 
   // ---------------------------------------------------------------------------
+  // Rotación automática de estilos
+  // ---------------------------------------------------------------------------
+  // Cada cfg.rotateminutes pasa a otro estilo, en orden aleatorio y sin repetir hasta haber mostrado
+  // todos, con un fundido a negro (el reloj y la frase se quedan). Con cfg.rotatelooks cada estilo
+  // llega con la paleta, el fondo y el logo de su versión (los mismos que en tools/variants.json).
+  const PRESETS = {
+    ringbars: { palette: 'spectrum', bgmode: 'nebula', logo: 'clasico' }, // 01 · Barras en la silueta
+    ringwaves: { palette: 'nextlevel', bgmode: 'bokeh', logo: 'clasico' }, // 02 · Ondas en la silueta
+    bottombars: { palette: 'fire', bgmode: 'stage', logo: 'clasico' }, // 03 · Ecualizador inferior
+    sideled: { palette: 'neon', bgmode: 'grid', logo: 'clasico' }, // 04 · LED desde los laterales
+    horizon: { palette: 'ice', bgmode: 'nebula', logo: 'clasico' }, // 05 · Ondas de lado a lado
+    curtains: { palette: 'spectrum', bgmode: 'bokeh', logo: 'clasico' }, // 06 · Ondas desde arriba y abajo
+    rays: { palette: 'fire', bgmode: 'nebula', bgintensity: 35, logo: 'clasico' }, // 07 · Rayos de luz
+    pulses: { palette: 'neon', bgmode: 'grid', logo: 'clasico' }, // 08 · Pulsos con la forma del logo
+    ridges: { palette: 'nextlevel', bgmode: 'bokeh', logo: 'clasico' }, // 09 · Cordillera
+    orbit: { palette: 'spectrum', bgmode: 'nebula', logo: 'clasico' }, // 10 · Órbita de partículas
+    vinyl: { palette: 'nextlevel', bgmode: 'nebula', logo: 'plano' }, // 11 · Disco de vinilo
+    tunnel: { palette: 'neon', bgmode: 'nebula', bgintensity: 40, logo: 'plano' }, // 12 · Túnel hexagonal
+    fireworks: { palette: 'spectrum', bgmode: 'stars', logo: 'plano' }, // 13 · Fuegos artificiales
+    lightning: { palette: 'ice', bgmode: 'nebula', logo: 'plano' }, // 14 · Tormenta eléctrica
+    reactor: { palette: 'nextlevel', bgmode: 'hex', logo: 'plano' }, // 15 · Reactor futurista
+    dotmatrix: { palette: 'neon', bgmode: 'bokeh', logo: 'plano' }, // 16 · Muro de puntos LED
+    blocks3d: { palette: 'spectrum', bgmode: 'stars', logo: 'plano' }, // 17 · Ciudad de bloques 3D
+    flames: { palette: 'fire', bgmode: 'plain', logo: 'plano' }, // 18 · Logo en llamas
+    spiral: { palette: 'neon', bgmode: 'stars', logo: 'plano' }, // 19 · Espiral galáctica
+    rain: { palette: 'ice', bgmode: 'grid', logo: 'plano' }, // 20 · Lluvia digital
+  };
+  const ROT_FADE = 900; // ms de cada mitad del fundido
+  const rot = { active: false, bag: [], since: 0, phase: '', t0: 0, target: '', current: '', saved: null };
+  const ROT_KEYS = ['vizmode', 'palette', 'bgmode', 'bgintensity'];
+
+  function rotPick() {
+    if (!rot.bag.length) {
+      rot.bag = Object.keys(PRESETS);
+      for (let i = rot.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rot.bag[i], rot.bag[j]] = [rot.bag[j], rot.bag[i]]; }
+      // al empezar una vuelta nueva, que no se repita el estilo que acaba de verse
+      if (rot.bag.length > 1 && rot.bag[rot.bag.length - 1] === cfg.vizmode) [rot.bag[0], rot.bag[rot.bag.length - 1]] = [rot.bag[rot.bag.length - 1], rot.bag[0]];
+    }
+    return rot.bag.pop();
+  }
+
+  function applyPreset(name) {
+    rot.current = name;
+    applyProp('vizmode', name);
+    const p = PRESETS[name];
+    if (!cfg.rotatelooks || !p) return;
+    applyProp('palette', p.palette);
+    applyProp('bgmode', p.bgmode);
+    applyProp('bgintensity', p.bgintensity !== undefined ? p.bgintensity : 60);
+    if (LOGO_SETS[p.logo]) useLogo(p.logo);
+  }
+
+  function setSceneOpacity(a) {
+    const v = a >= 1 ? '' : String(Math.max(0, a).toFixed(3));
+    if (canvas.style.opacity !== v) canvas.style.opacity = v;
+  }
+
+  function updateRotation(now) {
+    if (!cfg.rotate) {
+      if (rot.active) { // al apagarla vuelve el estilo, colores, fondo y logo que había elegido el usuario
+        rot.active = false; rot.phase = ''; setSceneOpacity(1);
+        for (const k of ROT_KEYS) applyProp(k, rot.saved[k]);
+        if (LOGO_SETS[rot.saved.logo]) useLogo(rot.saved.logo);
+      }
+      return;
+    }
+    if (!rot.active) { // al activarla arranca ya con un estilo al azar
+      rot.saved = { logo: logoSet };
+      for (const k of ROT_KEYS) rot.saved[k] = cfg[k];
+      rot.active = true;
+      applyPreset(rotPick());
+      rot.since = now;
+      rot.phase = '';
+      return;
+    }
+    if (!rot.phase && now - rot.since >= Math.max(0.05, cfg.rotateminutes) * 60000) {
+      rot.phase = 'out'; rot.t0 = now; rot.target = rotPick();
+    }
+    if (rot.phase === 'out') {
+      const k = (now - rot.t0) / ROT_FADE;
+      setSceneOpacity(1 - k);
+      if (k >= 1) { applyPreset(rot.target); rot.phase = 'in'; rot.t0 = now; }
+    } else if (rot.phase === 'in') {
+      const k = (now - rot.t0) / ROT_FADE;
+      setSceneOpacity(k);
+      if (k >= 1) { rot.phase = ''; rot.since = now; setSceneOpacity(1); }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // Reloj y frases (capa HTML encima del lienzo)
   // ---------------------------------------------------------------------------
   const clockEl = document.getElementById('clock');
@@ -2682,6 +2816,7 @@
     quoteTimer = setTimeout(() => {
       quoteText.textContent = nextQuote();
       fitQuote();
+      quoteBandX();
       quoteEl.classList.remove('hidden');
     }, first ? 400 : 1300);
   }
@@ -2817,11 +2952,17 @@
     else if (pos === 'bottom') quoteBand = { y0: H - window.innerHeight * 0.07 * dpr - qh, y1: H - window.innerHeight * 0.07 * dpr };
     else if (pos === 'top') { const y0 = (parseFloat(quoteEl.style.top) || window.innerHeight * 0.06) * dpr; quoteBand = { y0, y1: y0 + qh }; }
     else quoteBand = { y0: top, y1: top + qh };
-    if (quoteBand) {
-      const r = quoteText.getBoundingClientRect();
-      quoteBand.x0 = r.width ? r.left * dpr : W * 0.1;
-      quoteBand.x1 = r.width ? r.right * dpr : W * 0.9;
-    }
+    quoteBandX();
+  }
+
+  // ancho real del texto de la frase (para el hueco de la lluvia y para colocar el panel de música)
+  function quoteBandX() {
+    dirty.media = true;
+    if (!quoteBand) return;
+    // la frase va siempre centrada; offsetWidth no cambia con la animación de entrada (escala 0.97)
+    const tw = Math.min(window.innerWidth, quoteText.offsetWidth);
+    quoteBand.x0 = tw ? ((window.innerWidth - tw) / 2) * dpr : W * 0.1;
+    quoteBand.x1 = tw ? ((window.innerWidth + tw) / 2) * dpr : W * 0.9;
   }
 
   function updateAccentCss(now) {
@@ -2829,6 +2970,124 @@
     accentAt = now;
     const key = `${to255(accent[0])}, ${to255(accent[1])}, ${to255(accent[2])}`;
     if (key !== accentKey) { accentKey = key; document.documentElement.style.setProperty('--accent', key); }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Canción en reproducción: integración multimedia de Wallpaper Engine (Spotify y cualquier
+  // reproductor que aparezca en el control multimedia de Windows). Sin cuenta ni contraseña.
+  // ---------------------------------------------------------------------------
+  const mediaEl = document.getElementById('media');
+  const mediaImg = mediaEl.querySelector('.art img'), mediaLabel = mediaEl.querySelector('.label');
+  const mediaTitle = mediaEl.querySelector('.title'), mediaArtist = mediaEl.querySelector('.artist');
+  const mediaAlbum = mediaEl.querySelector('.album'), mediaFill = mediaEl.querySelector('.fill');
+  const mediaTime = mediaEl.querySelector('.time');
+  const MEDIA_STOPPED = 0, MEDIA_PLAYING = 1, MEDIA_PAUSED = 2; // window.wallpaperMediaIntegration.PLAYBACK_*
+  const media = { enabled: true, state: MEDIA_STOPPED, title: '', artist: '', album: '', thumb: '', pos: 0, dur: 0, at: 0 };
+  let mediaBox = null; // rectángulo del panel (px del lienzo) mientras se ve
+
+  const mediaVisible = () => cfg.media && media.enabled && media.state !== MEDIA_STOPPED && !!(media.title || media.artist);
+  const mediaNow = () => (media.dur > 0 ? Math.min(media.dur, media.pos + (media.state === MEDIA_PLAYING ? (performance.now() - media.at) / 1000 : 0)) : 0);
+  const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+  function setMediaState(state) {
+    const st = Number(state) || 0;
+    if (media.state === MEDIA_PLAYING && st !== MEDIA_PLAYING) media.pos = mediaNow(); // congela la barra
+    media.at = performance.now();
+    media.state = st;
+    dirty.media = true;
+  }
+
+  function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+  function renderMedia() {
+    const show = mediaVisible();
+    mediaEl.classList.toggle('off', !cfg.media);
+    mediaEl.style.setProperty('--media-scale', String(Math.max(0.4, Math.min(2.5, cfg.mediasize / 100))));
+    if (show) {
+      setText(mediaTitle, media.title || media.artist);
+      setText(mediaArtist, media.title ? media.artist : '');
+      setText(mediaAlbum, media.album);
+      const paused = media.state === MEDIA_PAUSED;
+      setText(mediaLabel, paused ? 'En pausa' : 'Sonando ahora');
+      mediaEl.classList.toggle('paused', paused);
+      mediaEl.classList.toggle('no-timeline', !(media.dur > 0));
+      if (media.thumb) { if (mediaImg.getAttribute('src') !== media.thumb) mediaImg.src = media.thumb; }
+      mediaEl.classList.toggle('has-art', !!media.thumb);
+      updateMediaProgress();
+    }
+    mediaEl.classList.toggle('show', show);
+    layoutMedia(show);
+  }
+
+  function updateMediaProgress() {
+    if (!(media.dur > 0) || !mediaVisible()) return;
+    const p = mediaNow(), w = `${((p / media.dur) * 100).toFixed(2)}%`;
+    if (mediaFill.style.width !== w) mediaFill.style.width = w;
+    setText(mediaTime, `${fmtTime(p)} / ${fmtTime(media.dur)}`);
+  }
+
+  // En automático busca el sitio libre más cercano a la esquina inferior derecha sin tapar el reloj, la
+  // frase ni el logo: primero las esquinas de abajo, luego subiendo por los bordes, luego las de arriba.
+  function layoutMedia(show) {
+    if (!cfg.media) { mediaBox = null; return; }
+    const vw = window.innerWidth, vh = window.innerHeight, m = Math.min(vh, vw * 0.75) * 0.03;
+    const w = mediaEl.offsetWidth, h = mediaEl.offsetHeight;
+    const xl = m, xr = vw - m - w, yt = m, yb = vh - m - h;
+    const fixed = { topleft: [xl, yt], topright: [xr, yt], bottomleft: [xl, yb], bottomright: [xr, yb] }[cfg.mediapos];
+    let x, y;
+    if (fixed) [x, y] = fixed;
+    else {
+      const avoid = [];
+      const add = (x0, y0, x1, y1) => avoid.push([x0 / dpr - m / 2, y0 / dpr - m / 2, x1 / dpr + m / 2, y1 / dpr + m / 2]);
+      if (clockBox) add(clockBox.x0, clockBox.y0, clockBox.x1, clockBox.y1);
+      if (quoteBand && quoteBand.x1 > quoteBand.x0) add(quoteBand.x0, quoteBand.y0, quoteBand.x1, quoteBand.y1);
+      if (logoW) add(cx - (logoW * pulseK) / 2, cy - (logoH * pulseK) / 2, cx + (logoW * pulseK) / 2, cy + (logoH * pulseK) / 2);
+      const overlap = (px, py) => {
+        let a = 0;
+        for (const [a0, b0, a1, b1] of avoid) a += Math.max(0, Math.min(px + w, a1) - Math.max(px, a0)) * Math.max(0, Math.min(py + h, b1) - Math.max(py, b0));
+        return a;
+      };
+      const step = Math.max(4, h / 10);
+      let best = Infinity;
+      for (const [px, side] of [[xr, 0], [xl, 20]]) {
+        for (let d = 0; yb - d >= yt - 0.5; d += step) {
+          for (const [py, pen] of [[yb - d, side + d], [yt + d, side + 250 + d]]) {
+            const score = overlap(px, py) * 1e3 + pen;
+            if (score < best) { best = score; x = px; y = py; }
+          }
+        }
+      }
+    }
+    const left = `${Math.round(x)}px`, top = `${Math.round(y)}px`;
+    if (mediaEl.style.left !== left) mediaEl.style.left = left;
+    if (mediaEl.style.top !== top) mediaEl.style.top = top;
+    mediaBox = show ? { x0: x * dpr, y0: y * dpr, x1: (x + w) * dpr, y1: (y + h) * dpr } : null;
+  }
+
+  // Wallpaper Engine pide registrar estas funciones en cuanto carga la página.
+  {
+    const reg = (fn, cb) => { if (typeof window[fn] === 'function') window[fn](cb); };
+    reg('wallpaperRegisterMediaStatusListener', (e) => { media.enabled = !!e.enabled; dirty.media = true; });
+    reg('wallpaperRegisterMediaPropertiesListener', (e) => {
+      const title = e.title || '';
+      if (title !== media.title) { media.dur = 0; media.pos = 0; } // canción nueva: su tiempo llega aparte
+      media.title = title;
+      media.artist = e.artist || e.albumArtist || '';
+      media.album = e.albumTitle && e.albumTitle !== title ? e.albumTitle : '';
+      dirty.media = true;
+    });
+    reg('wallpaperRegisterMediaThumbnailListener', (e) => {
+      const t = String(e.thumbnail || '');
+      media.thumb = t && !t.endsWith(',') ? t : '';
+      dirty.media = true;
+    });
+    reg('wallpaperRegisterMediaPlaybackListener', (e) => setMediaState(e.state));
+    reg('wallpaperRegisterMediaTimelineListener', (e) => {
+      media.pos = Number(e.position) || 0;
+      media.dur = Number(e.duration) || 0;
+      media.at = performance.now();
+      dirty.media = true;
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -2963,14 +3222,16 @@
     if (fpsLimit > 0 && now - lastFrame < 1000 / fpsLimit - 1.5) return;
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
+    updateRotation(now);
     if (dirty.overlay) { layoutClock(); dirty.geo = true; }
     if (dirty.geo) { buildGeometry(); layoutQuote(); }
-    if (dirty.clock) { updateClock(true); fitQuote(); }
+    if (dirty.clock) { updateClock(true); fitQuote(); quoteBandX(); }
     update(dt);
     render(dt);
-    if (updateClock(false)) fitQuote();
+    if (updateClock(false)) { fitQuote(); quoteBandX(); }
     updateQuote();
     updateAccentCss(now);
+    if (dirty.media) { dirty.media = false; renderMedia(); } else updateMediaProgress();
   }
 
   // ---------------------------------------------------------------------------
@@ -3064,6 +3325,17 @@
       }, 1000 / 30);
       ac.resume();
       audioEl.play();
+      media.title = file.name.replace(/\.[^.]+$/, '');
+      media.artist = 'Archivo de audio';
+      media.album = ''; media.thumb = ''; media.dur = 0; media.pos = 0;
+      setMediaState(MEDIA_PLAYING);
+      const el = audioEl;
+      el.addEventListener('timeupdate', () => {
+        if (el !== audioEl || !isFinite(el.duration)) return;
+        const hadDur = media.dur > 0;
+        media.pos = el.currentTime; media.dur = el.duration; media.at = performance.now();
+        if (!hadDur) dirty.media = true;
+      });
     }
   }
 
@@ -3073,8 +3345,16 @@
   function init() {
     resize();
     window.addEventListener('resize', resize);
-    logoImg.onload = () => { logoReady = true; dirty.aura = true; };
-    logoImg.src = LOGO_SRC;
+    for (const [name, set] of Object.entries(LOGO_SETS)) {
+      const img = new Image();
+      img.onload = () => {
+        if (name !== logoSet) return;
+        logoReady = true; dirty.aura = true; logoCache.width = 1;
+      };
+      img.src = set.src;
+      logoImgs[name] = img;
+    }
+    logoImg = logoImgs[logoSet];
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty.overlay = true; });
     lastFrame = performance.now();
     requestAnimationFrame(frame);

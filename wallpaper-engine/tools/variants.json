@@ -1,5 +1,5 @@
 {
-  "_comment": "Versiones empaquetadas por build_variants.py. 'props' cambia los valores por defecto de project.json; 'logo' (opcional) usa el logo de wallpaper-engine/logos/<nombre>/ (logo.png + silhouette.js) en vez del de next-level-visualizer; la carpeta y el .zip llevan el mismo nombre para que no se pisen al descomprimir.",
+  "_comment": "Versiones empaquetadas por build_variants.py. 'props' cambia los valores por defecto de project.json; 'logo' (opcional) usa el logo de wallpaper-engine/logos/<nombre>/ (logo.png + silhouette.js) en vez del de next-level-visualizer; 'logos' añade otros logos para la rotación de estilos y 'collage' arma la vista previa con las de otras versiones; la carpeta y el .zip llevan el mismo nombre para que no se pisen al descomprimir.",
   "variants": [
     { "name": "NL-01-Barras-Silueta", "title": "Next Level 01 · Barras en la silueta",
       "props": { "vizmode": "ringbars", "palette": "spectrum", "bgmode": "nebula" } },
@@ -40,6 +40,9 @@
     { "name": "NL-19-Espiral-Galactica", "title": "Next Level 19 · Espiral galáctica", "logo": "plano",
       "props": { "vizmode": "spiral", "palette": "neon", "bgmode": "stars" } },
     { "name": "NL-20-Lluvia-Digital", "title": "Next Level 20 · Lluvia digital", "logo": "plano",
-      "props": { "vizmode": "rain", "palette": "ice", "bgmode": "grid" } }
+      "props": { "vizmode": "rain", "palette": "ice", "bgmode": "grid" } },
+    { "name": "NL-00-Mix-20-Estilos", "title": "Next Level 00 · Mix de los 20 estilos",
+      "logos": [ "clasico", "plano" ], "collage": [ "NL-01", "NL-13", "NL-07", "NL-17" ], "badge": [ "MIX", "20 ESTILOS AL AZAR" ],
+      "props": { "rotate": true, "rotateminutes": 30, "rotatelooks": true, "media": true } }
   ]
 }

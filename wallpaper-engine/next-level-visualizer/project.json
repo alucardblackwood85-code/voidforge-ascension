@@ -1,6 +1,6 @@
 {
 	"contentrating": "Everyone",
-	"description": "Visualizador de espectro de audio con el logo NEXT LEVEL: 20 estilos (barras y ondas en la silueta del logo, ecualizador, LED laterales, ondas, rayos, pulsos, cordillera, órbita de partículas, disco de vinilo, túnel hexagonal, fuegos artificiales, tormenta eléctrica, reactor, muro de puntos LED, ciudad de bloques 3D, logo en llamas, espiral galáctica y lluvia digital), fondos animados, reloj y frases motivadoras que cambian solas. Colores que cambian poco a poco en un degradado suave. Todo configurable.",
+	"description": "Visualizador de espectro de audio con el logo NEXT LEVEL: 20 estilos (barras y ondas en la silueta del logo, ecualizador, LED laterales, ondas, rayos, pulsos, cordillera, órbita de partículas, disco de vinilo, túnel hexagonal, fuegos artificiales, tormenta eléctrica, reactor, muro de puntos LED, ciudad de bloques 3D, logo en llamas, espiral galáctica y lluvia digital), fondos animados, reloj y frases motivadoras que cambian solas. Colores que cambian poco a poco en un degradado suave. Opcional: rotación automática y aleatoria entre los 20 estilos, y panel con la canción que suena en Spotify (portada, título, artista y álbum). Todo configurable.",
 	"file": "index.html",
 	"general": {
 		"properties": {
@@ -98,8 +98,32 @@
 					}
 				]
 			},
-			"colormode": {
+			"rotate": {
 				"order": 2,
+				"text": "Rotación automática de estilos (mezcla los 20 al azar)",
+				"type": "bool",
+				"value": false
+			},
+			"rotateminutes": {
+				"order": 3,
+				"text": "Cambiar de estilo cada (minutos)",
+				"type": "slider",
+				"min": 1,
+				"max": 120,
+				"value": 30,
+				"fraction": false,
+				"editable": true,
+				"condition": "rotate.value == true"
+			},
+			"rotatelooks": {
+				"order": 4,
+				"text": "Al rotar, cambiar también colores, fondo y logo",
+				"type": "bool",
+				"value": true,
+				"condition": "rotate.value == true"
+			},
+			"colormode": {
+				"order": 5,
 				"text": "Modo de color",
 				"type": "combo",
 				"value": "cycle",
@@ -115,7 +139,7 @@
 				]
 			},
 			"palette": {
-				"order": 3,
+				"order": 6,
 				"text": "Paleta del ciclo",
 				"type": "combo",
 				"value": "spectrum",
@@ -143,7 +167,7 @@
 				]
 			},
 			"colorspeed": {
-				"order": 4,
+				"order": 7,
 				"text": "Velocidad del cambio de color",
 				"type": "slider",
 				"min": 0,
@@ -153,7 +177,7 @@
 				"editable": true
 			},
 			"colorspread": {
-				"order": 5,
+				"order": 8,
 				"text": "Degradado entre los lados y arriba/abajo",
 				"type": "slider",
 				"min": 0,
@@ -163,19 +187,19 @@
 				"editable": true
 			},
 			"color1": {
-				"order": 6,
+				"order": 9,
 				"text": "Color fijo principal",
 				"type": "color",
 				"value": "0.12 0.56 1"
 			},
 			"color2": {
-				"order": 7,
+				"order": 10,
 				"text": "Color fijo de las puntas",
 				"type": "color",
 				"value": "0.92 0.96 1"
 			},
 			"bgmode": {
-				"order": 8,
+				"order": 11,
 				"text": "Fondo animado",
 				"type": "combo",
 				"value": "nebula",
@@ -211,7 +235,7 @@
 				]
 			},
 			"bgintensity": {
-				"order": 9,
+				"order": 12,
 				"text": "Intensidad del fondo animado",
 				"type": "slider",
 				"min": 0,
@@ -222,26 +246,26 @@
 				"condition": "bgmode.value != 'plain'"
 			},
 			"bgcolor": {
-				"order": 10,
+				"order": 13,
 				"text": "Color de fondo",
 				"type": "color",
 				"value": "0.008 0.016 0.035"
 			},
 			"bgspot": {
-				"order": 11,
+				"order": 14,
 				"text": "Luz de fondo reactiva",
 				"type": "bool",
 				"value": true
 			},
 			"bgimage": {
-				"order": 12,
+				"order": 15,
 				"text": "Imagen de fondo (opcional)",
 				"type": "file",
 				"fileType": "image",
 				"value": ""
 			},
 			"bgdim": {
-				"order": 13,
+				"order": 16,
 				"text": "Oscurecer imagen de fondo (%)",
 				"type": "slider",
 				"min": 0,
@@ -251,13 +275,13 @@
 				"editable": true
 			},
 			"clock": {
-				"order": 14,
+				"order": 17,
 				"text": "Mostrar reloj",
 				"type": "bool",
 				"value": true
 			},
 			"clockformat": {
-				"order": 15,
+				"order": 18,
 				"text": "Formato de hora",
 				"type": "combo",
 				"value": "12",
@@ -274,21 +298,21 @@
 				"condition": "clock.value == true"
 			},
 			"clockseconds": {
-				"order": 16,
+				"order": 19,
 				"text": "Mostrar segundos",
 				"type": "bool",
 				"value": false,
 				"condition": "clock.value == true"
 			},
 			"clockdate": {
-				"order": 17,
+				"order": 20,
 				"text": "Mostrar fecha",
 				"type": "bool",
 				"value": true,
 				"condition": "clock.value == true"
 			},
 			"clockpos": {
-				"order": 18,
+				"order": 21,
 				"text": "Posición del reloj",
 				"type": "combo",
 				"value": "topcenter",
@@ -317,7 +341,7 @@
 				"condition": "clock.value == true"
 			},
 			"clocksize": {
-				"order": 19,
+				"order": 22,
 				"text": "Tamaño del reloj (%)",
 				"type": "slider",
 				"min": 40,
@@ -328,13 +352,13 @@
 				"condition": "clock.value == true"
 			},
 			"quotes": {
-				"order": 20,
+				"order": 23,
 				"text": "Mostrar frases motivadoras",
 				"type": "bool",
 				"value": true
 			},
 			"quoteinterval": {
-				"order": 21,
+				"order": 24,
 				"text": "Cambiar de frase cada (minutos)",
 				"type": "slider",
 				"min": 1,
@@ -345,7 +369,7 @@
 				"condition": "quotes.value == true"
 			},
 			"quotepos": {
-				"order": 22,
+				"order": 25,
 				"text": "Posición de la frase",
 				"type": "combo",
 				"value": "auto",
@@ -370,7 +394,7 @@
 				"condition": "quotes.value == true"
 			},
 			"quotesize": {
-				"order": 23,
+				"order": 26,
 				"text": "Tamaño de la frase (%)",
 				"type": "slider",
 				"min": 40,
@@ -380,8 +404,54 @@
 				"editable": true,
 				"condition": "quotes.value == true"
 			},
+			"media": {
+				"order": 27,
+				"text": "Mostrar la canción que suena (Spotify y otros)",
+				"type": "bool",
+				"value": false
+			},
+			"mediapos": {
+				"order": 28,
+				"text": "Posición del panel de la canción",
+				"type": "combo",
+				"value": "auto",
+				"condition": "media.value == true",
+				"options": [
+					{
+						"label": "Automática (esquina libre)",
+						"value": "auto"
+					},
+					{
+						"label": "Arriba a la izquierda",
+						"value": "topleft"
+					},
+					{
+						"label": "Arriba a la derecha",
+						"value": "topright"
+					},
+					{
+						"label": "Abajo a la izquierda",
+						"value": "bottomleft"
+					},
+					{
+						"label": "Abajo a la derecha",
+						"value": "bottomright"
+					}
+				]
+			},
+			"mediasize": {
+				"order": 29,
+				"text": "Tamaño del panel de la canción (%)",
+				"type": "slider",
+				"min": 60,
+				"max": 160,
+				"value": 100,
+				"fraction": false,
+				"editable": true,
+				"condition": "media.value == true"
+			},
 			"shape": {
-				"order": 24,
+				"order": 30,
 				"text": "Forma del contorno (estilos 1, 2, 8 y 10)",
 				"type": "combo",
 				"value": "logo",
@@ -405,7 +475,7 @@
 				]
 			},
 			"contoursmooth": {
-				"order": 25,
+				"order": 31,
 				"text": "Suavizado de la silueta",
 				"type": "slider",
 				"min": 0,
@@ -415,7 +485,7 @@
 				"editable": true
 			},
 			"bassat": {
-				"order": 26,
+				"order": 32,
 				"text": "Posición de los graves",
 				"type": "combo",
 				"value": "sides",
@@ -431,7 +501,7 @@
 				]
 			},
 			"barcount": {
-				"order": 27,
+				"order": 33,
 				"text": "Cantidad de barras / detalle",
 				"type": "slider",
 				"min": 48,
@@ -442,7 +512,7 @@
 				"editable": true
 			},
 			"barwidth": {
-				"order": 28,
+				"order": 34,
 				"text": "Grosor de las barras (%)",
 				"type": "slider",
 				"min": 10,
@@ -452,7 +522,7 @@
 				"editable": true
 			},
 			"barlength": {
-				"order": 29,
+				"order": 35,
 				"text": "Altura máxima del espectro",
 				"type": "slider",
 				"min": 10,
@@ -462,7 +532,7 @@
 				"editable": true
 			},
 			"gap": {
-				"order": 30,
+				"order": 36,
 				"text": "Separación del logo",
 				"type": "slider",
 				"min": 0,
@@ -472,19 +542,19 @@
 				"editable": true
 			},
 			"peaks": {
-				"order": 31,
+				"order": 37,
 				"text": "Mostrar picos (barras)",
 				"type": "bool",
 				"value": true
 			},
 			"inward": {
-				"order": 32,
+				"order": 38,
 				"text": "Barras también hacia dentro (estilo 1)",
 				"type": "bool",
 				"value": false
 			},
 			"spin": {
-				"order": 33,
+				"order": 39,
 				"text": "Giro del espectro",
 				"type": "slider",
 				"min": -100,
@@ -494,7 +564,7 @@
 				"editable": true
 			},
 			"sensitivity": {
-				"order": 34,
+				"order": 40,
 				"text": "Sensibilidad al audio (%)",
 				"type": "slider",
 				"min": 10,
@@ -504,7 +574,7 @@
 				"editable": true
 			},
 			"smoothing": {
-				"order": 35,
+				"order": 41,
 				"text": "Suavizado",
 				"type": "slider",
 				"min": 0,
@@ -514,7 +584,7 @@
 				"editable": true
 			},
 			"trebleboost": {
-				"order": 36,
+				"order": 42,
 				"text": "Realce de agudos (%)",
 				"type": "slider",
 				"min": 0,
@@ -524,7 +594,7 @@
 				"editable": true
 			},
 			"logosize": {
-				"order": 37,
+				"order": 43,
 				"text": "Tamaño del logo (%)",
 				"type": "slider",
 				"min": 15,
@@ -534,7 +604,7 @@
 				"editable": true
 			},
 			"logopulse": {
-				"order": 38,
+				"order": 44,
 				"text": "Pulso del logo con el bajo (%)",
 				"type": "slider",
 				"min": 0,
@@ -544,7 +614,7 @@
 				"editable": true
 			},
 			"logoglow": {
-				"order": 39,
+				"order": 45,
 				"text": "Aura del logo",
 				"type": "slider",
 				"min": 0,
@@ -554,7 +624,7 @@
 				"editable": true
 			},
 			"bloom": {
-				"order": 40,
+				"order": 46,
 				"text": "Resplandor de las barras",
 				"type": "slider",
 				"min": 0,
@@ -564,13 +634,13 @@
 				"editable": true
 			},
 			"particles": {
-				"order": 41,
+				"order": 47,
 				"text": "Partículas y chispas",
 				"type": "bool",
 				"value": true
 			},
 			"particleamount": {
-				"order": 42,
+				"order": 48,
 				"text": "Cantidad de partículas",
 				"type": "slider",
 				"min": 0,
@@ -581,13 +651,13 @@
 				"condition": "particles.value == true"
 			},
 			"shake": {
-				"order": 43,
+				"order": 49,
 				"text": "Sacudida en los golpes de bajo",
 				"type": "bool",
 				"value": false
 			},
 			"idle": {
-				"order": 44,
+				"order": 50,
 				"text": "Animación suave en silencio",
 				"type": "bool",
 				"value": true

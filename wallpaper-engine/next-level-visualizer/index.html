@@ -132,6 +132,167 @@
   }
   #quote.off, #clock.off { display: none; }
 
+  /* ---------- Canción en reproducción (Spotify u otro reproductor) ---------- */
+  #media {
+    --u: calc(min(1vh, 0.75vw) * var(--media-scale, 1));
+    position: fixed;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    width: calc(var(--u) * 42);
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 1.7);
+    padding: calc(var(--u) * 1.3);
+    border-radius: calc(var(--u) * 1.6);
+    background: linear-gradient(135deg, rgba(14, 20, 34, 0.72), rgba(4, 7, 14, 0.62));
+    border: max(1px, calc(var(--u) * 0.12)) solid rgba(var(--accent), 0.45);
+    box-shadow: 0 0 calc(var(--u) * 2.6) rgba(var(--accent), 0.22), 0 calc(var(--u) * 0.6) calc(var(--u) * 2.4) rgba(0, 0, 0, 0.55),
+      inset 0 0 calc(var(--u) * 1.6) rgba(var(--accent), 0.08);
+    backdrop-filter: blur(calc(var(--u) * 1.2)) saturate(1.2);
+    -webkit-backdrop-filter: blur(calc(var(--u) * 1.2)) saturate(1.2);
+    color: #fff;
+    font-family: 'Oswald', 'Bahnschrift', 'Arial Narrow', sans-serif;
+    pointer-events: none;
+    user-select: none;
+    z-index: 2;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(calc(var(--u) * 0.8)) scale(0.98);
+    transition: opacity 0.7s ease, transform 0.7s ease, visibility 0s linear 0.7s;
+  }
+  #media.show {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.7s ease, transform 0.7s ease, visibility 0s, left 0.9s ease, top 0.9s ease;
+  }
+  #media.off { display: none; }
+  #media .art {
+    position: relative;
+    flex: none;
+    width: calc(var(--u) * 11);
+    height: calc(var(--u) * 11);
+    border-radius: calc(var(--u) * 0.9);
+    overflow: hidden;
+    background: radial-gradient(circle at 30% 25%, rgba(var(--accent), 0.55), rgba(var(--accent), 0.12) 60%, rgba(0, 0, 0, 0.4));
+    box-shadow: 0 0 calc(var(--u) * 1.4) rgba(var(--accent), 0.35), 0 calc(var(--u) * 0.3) calc(var(--u) * 1) rgba(0, 0, 0, 0.6);
+  }
+  #media .art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  #media.has-art .art img { display: block; }
+  #media .art svg {
+    position: absolute;
+    left: 25%;
+    top: 25%;
+    width: 50%;
+    height: 50%;
+    fill: rgba(255, 255, 255, 0.85);
+    filter: drop-shadow(0 0 calc(var(--u) * 0.6) rgba(var(--accent), 0.9));
+  }
+  #media.has-art .art svg { display: none; }
+  #media .info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 0.35);
+  }
+  #media .state {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 0.7);
+    font-size: calc(var(--u) * 1.2);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(var(--accent), 1);
+    filter: brightness(1.45) saturate(0.85);
+    text-shadow: 0 0 calc(var(--u) * 0.6) rgba(var(--accent), 0.8);
+    margin-bottom: calc(var(--u) * 0.15);
+  }
+  #media .eq {
+    display: flex;
+    align-items: flex-end;
+    gap: calc(var(--u) * 0.18);
+    height: calc(var(--u) * 1.15);
+  }
+  #media .eq i {
+    width: calc(var(--u) * 0.3);
+    height: 100%;
+    background: currentColor;
+    border-radius: calc(var(--u) * 0.1);
+    transform-origin: bottom;
+    animation: media-eq 0.9s ease-in-out infinite;
+  }
+  #media .eq i:nth-child(2) { animation-delay: -0.3s; animation-duration: 0.75s; }
+  #media .eq i:nth-child(3) { animation-delay: -0.55s; animation-duration: 1.05s; }
+  #media .eq i:nth-child(4) { animation-delay: -0.15s; animation-duration: 0.85s; }
+  #media.paused .eq i { animation: none; transform: scaleY(0.3); }
+  @keyframes media-eq {
+    0%, 100% { transform: scaleY(0.25); }
+    50% { transform: scaleY(1); }
+  }
+  #media .title, #media .artist, #media .album {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #media .title {
+    font-size: calc(var(--u) * 2.35);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 calc(var(--u) * 0.9) rgba(var(--accent), 0.45), 0 calc(var(--u) * 0.1) calc(var(--u) * 0.3) rgba(0, 0, 0, 0.9);
+  }
+  #media .artist {
+    font-size: calc(var(--u) * 1.75);
+    font-weight: 400;
+    line-height: 1.25;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  #media .album {
+    font-size: calc(var(--u) * 1.45);
+    font-weight: 300;
+    line-height: 1.25;
+    letter-spacing: 0.03em;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  #media .album:empty, #media .artist:empty { display: none; }
+  #media .progress {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 0.9);
+    margin-top: calc(var(--u) * 0.55);
+  }
+  #media .bar {
+    flex: 1;
+    height: max(2px, calc(var(--u) * 0.32));
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  #media .fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, rgba(var(--accent), 0.7), rgba(var(--accent), 1));
+    box-shadow: 0 0 calc(var(--u) * 0.7) rgba(var(--accent), 0.9);
+  }
+  #media .time {
+    font-size: calc(var(--u) * 1.15);
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.7);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #media.no-timeline .progress { display: none; }
+
   /* Solo se ve al abrir index.html en un navegador (no dentro de Wallpaper Engine) */
   #hint {
     position: fixed;
@@ -170,9 +331,20 @@
   <div class="date"><span class="day"></span><span class="dm"></span></div>
 </div>
 <div id="quote" class="hidden"><span class="qtext"></span></div>
+<div id="media" class="off">
+  <div class="art"><img alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v10.55A4 4 0 1 0 11 17V7h6V3H9z"/></svg></div>
+  <div class="info">
+    <div class="state"><span class="eq"><i></i><i></i><i></i><i></i></span><span class="label">Sonando ahora</span></div>
+    <div class="title"></div>
+    <div class="artist"></div>
+    <div class="album"></div>
+    <div class="progress"><div class="bar"><div class="fill"></div></div><span class="time"></span></div>
+  </div>
+</div>
 <div id="hint">Vista previa · haz clic o arrastra un archivo de audio para probar con tu música</div>
 <input id="file" type="file" accept="audio/*" hidden>
 <script src="js/silhouette.js"></script>
+<script src="js/logos.js"></script>
 <script src="js/quotes.js"></script>
 <script src="js/visualizer.js"></script>
 </body>
