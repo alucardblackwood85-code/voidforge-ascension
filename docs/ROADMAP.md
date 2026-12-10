@@ -16,7 +16,7 @@ estiran más del doble. Inventario actual (sin contar los modelos del hangar):
 | Hojas de combate: enemigos | 50 | 192 px por vista, 32 vistas | ~350–470 px | modelos en el PC (no en el repo) | ⚠️ borrosas: **re-renderizar a 384–512 px** |
 | Hojas de combate: dron | 5 | 192 px por vista | ~250 px | modelos en el PC | ⚠️ re-renderizar |
 | Iconos de equipamiento (láseres, generadores, munición, misiles, consumibles, cajas, módulos, pet) | 68 | 512×512 | 64–200 px | **1024×1024** | ✅ rehechos con estilo realista |
-| Iconos de materiales | 31 | 512×512 | 64–200 px | **1024×1024** | 🔧 a 512; rediseño realista en curso (prompts M-01…M-31) |
+| Iconos de materiales y monedas | 31 | 512×512 | 64–200 px | **1024×1024** | ✅ rehechos con estilo realista (M-01…M-31) |
 | Sprites planos (obstáculos, botín, enemigos, dron) | 79 | 512×512 | 100–300 px | **1024×1024** | ✅ a 512; rediseñar 2 cajas y 3 obstáculos |
 | Efectos (fx) | 3 | 512×512 | variable | 1024×1024 | ✅ a 512; revisar con el glow (Fase 4) |
 | Naves (sprites, iconos, hojas de combate) | 25 | 192–256 px | — | — | ⏸️ **después del 15 dic**, junto con los modelos nuevos |
@@ -34,7 +34,9 @@ Pasos:
 1. ✅ **Iconos y sprites a 512 px**: los 68 de equipamiento rehechos con estilo realista (ChatGPT + guía de
    arte) y los 113 restantes (materiales, obstáculos, botín, efectos, enemigos planos y dron) ampliados: 67
    desde su original de 1024 con el mismo giro y encuadre, y 46 con Real-ESRGAN donde el original no coincide.
-   Siguiente: 31 materiales con estilo realista (`docs/prompts/materiales.md`), 2 cajas de botín y 3 obstáculos.
+   Después, los 31 materiales y monedas rehechos con estilo realista (`docs/prompts/materiales.md`): mineral en
+   bruto los comunes, lingotes y cristales los raros y contenedores de laboratorio los exóticos.
+   Siguiente: 2 cajas de botín y 3 obstáculos (junk_3, prismaticos_2, vacio_2).
 2. ✅ **Fondos a 4K** (3840×2560): los 13 ampliados con Real-ESRGAN x4plus (IA local, sin grano ni artefactos
    de compresión), en WebP de alta calidad (≈0,2–0,6 MB cada uno); originales de 1536 en
    `assets/source/backgrounds`. El paralaje no cambia de velocidad. Después, 10 corregidos con ChatGPT según tu
