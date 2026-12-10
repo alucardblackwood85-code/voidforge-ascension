@@ -6,7 +6,7 @@ cambian solas y fondos animados.
 
 ![Vista previa](preview.jpg)
 
-- **10 estilos de visualizador** (se cambian en la opción *Estilo del visualizador*):
+- **20 estilos de visualizador** (se cambian en la opción *Estilo del visualizador*):
   1. **Barras en la silueta**: barras que siguen el contorno real de la mancuerna.
   2. **Ondas en la silueta**: tres ondas (graves, medios y agudos) alrededor del logo.
   3. **Ecualizador inferior**: barras desde abajo con reflejo; el logo queda arriba.
@@ -17,8 +17,26 @@ cambian solas y fondos animados.
   8. **Pulsos con la forma del logo**: ondas expansivas con la silueta del logo en cada golpe de bajo.
   9. **Cordillera**: el historial del espectro en perspectiva, como montañas que avanzan.
   10. **Órbita de partículas**: partículas que giran alrededor del logo en cuatro órbitas.
-- **Fondos animados**: nebulosa de colores, luces de escenario, rejilla retro o luces desenfocadas (bokeh),
-  todos reaccionan a la música. También puedes dejarlo liso o poner una imagen tuya.
+  11. **Disco de vinilo**: un plato que gira detrás del logo, en perspectiva, con barras en el borde.
+  12. **Túnel hexagonal**: hexágonos que vienen hacia la pantalla; los cercanos siguen a los graves y los
+      lejanos a los agudos, y aceleran con la música.
+  13. **Fuegos artificiales**: cohetes que suben y estallan con los golpes de bajo (palmeras, anillos y
+      sauces) y brillan con los agudos.
+  14. **Tormenta eléctrica**: rayos que salen del contorno del logo con el bajo y arcos eléctricos que lo
+      recorren.
+  15. **Reactor futurista**: anillos de interfaz que giran alrededor del logo: medidor de espectro,
+      segmentos que se encienden, cometas y arcos que crecen con el bajo.
+  16. **Muro de puntos LED**: una pantalla de puntos de lado a lado; las columnas crecen desde el centro
+      hacia arriba y hacia abajo.
+  17. **Ciudad de bloques 3D**: bloques en perspectiva; la fila de delante es el espectro actual y las
+      anteriores se alejan hacia el logo.
+  18. **Logo en llamas**: fuego que sube desde el contorno del logo; cada zona arde más con su banda.
+  19. **Espiral galáctica**: brazos de luz que giran, del centro (graves) a las puntas (agudos), con polvo de
+      estrellas y ondas en cada golpe.
+  20. **Lluvia digital**: gotas que caen en columnas; cada columna es una banda del espectro (más fuerte =
+      más gotas, más rápidas y más largas). Deja despejados el reloj y la frase.
+- **Fondos animados**: nebulosa de colores, luces de escenario, rejilla retro, luces desenfocadas (bokeh),
+  estrellas (viaje espacial) o panal hexagonal, todos reaccionan a la música. También puedes dejarlo liso o poner una imagen tuya.
 - **Reloj** arriba al centro con tipografía Michroma: la hora grande y, al lado, el día y la fecha en
   español separados por una línea de color. Formato 12 o 24 horas, con o sin segundos, 5 posiciones y
   tamaño ajustable (130 % por defecto).
@@ -28,8 +46,8 @@ cambian solas y fondos animados.
   mostrado todas (con 5 minutos, una vuelta completa dura unas 12 horas y 40 minutos). Van en letra grande y en una sola
   línea: si una frase es larga, la letra se reduce un poco para que quepa.
 - **Listo para 4K**: dibuja a la resolución nativa de la pantalla (hasta 3840×2160, también con el
-  escalado de Windows activado) y el logo es una imagen de 3375×1848 ampliada con IA (Real-ESRGAN), de
-  modo que se ve nítido en 4K. Grosores de línea, partículas, reloj y frases escalan con la resolución,
+  escalado de Windows activado) y el logo está ampliado con IA (Real-ESRGAN), de modo que se ve nítido
+  en 4K. Grosores de línea, partículas, reloj y frases escalan con la resolución,
   así que en 1080p y en 4K se ve igual de proporcionado.
 - **Colores que cambian poco a poco** en un degradado suave (mezclados en OKLab para que no haya saltos ni
   tonos grisáceos). Cinco paletas: espectro, azules Next Level, neón, fuego y hielo. O colores fijos.
@@ -40,7 +58,8 @@ cambian solas y fondos animados.
 
 ## Instalación
 
-1. Descomprime el `.zip`. Dentro hay una carpeta con el mismo nombre (por ejemplo `NL-01-Barras-Silueta`).
+1. Descomprime el `.zip`. Dentro hay una carpeta con el mismo nombre (por ejemplo `NL-01-Barras-Silueta`
+   o `NL-11-Disco-de-Vinilo`).
 2. Copia esa carpeta completa (la que tiene `project.json` dentro) en
    `...\Steam\steamapps\common\wallpaper_engine\projects\myprojects\`
    Para encontrar la carpeta de Steam: en Steam, clic derecho en Wallpaper Engine →
@@ -48,9 +67,11 @@ cambian solas y fondos animados.
 3. Abre Wallpaper Engine (o reinícialo si ya estaba abierto). El fondo aparece en la pestaña **Instalado**.
 4. Selecciónalo y ajusta las opciones en el panel de la derecha.
 
-Cada versión tiene un nombre de carpeta y un título distintos, así que puedes instalar las 10 a la vez y
-probarlas una por una. Todas tienen todas las opciones: solo cambian los valores con los que arrancan
-(estilo, paleta y fondo), así que desde cualquiera puedes pasar a cualquier otro estilo.
+Cada versión tiene un nombre de carpeta y un título distintos, así que puedes instalar las 20 a la vez y
+probarlas una por una. Las versiones 01 a 10 llevan el logo clásico (con brillo) y las 11 a 20 el logo
+plano (NEXT azul, LEVEL blanco y mancuerna con contorno blanco). Todas tienen todas las opciones: solo
+cambian el logo y los valores con los que arrancan (estilo, paleta y fondo), así que desde cualquiera
+puedes pasar a cualquiera de los 20 estilos.
 
 ### Actualizar a una versión nueva
 
@@ -67,13 +88,13 @@ seleccionar el fondo. Si no ves los cambios o las opciones nuevas, reinicia Wall
 
 | Opción | Qué hace |
 |---|---|
-| Estilo del visualizador | Uno de los 10 estilos de arriba |
+| Estilo del visualizador | Uno de los 20 estilos de arriba |
 | Modo de color | Ciclo de colores (cambia solo, poco a poco) o colores fijos |
 | Paleta del ciclo | Espectro (arcoíris suave), azules Next Level, neón, fuego o hielo |
 | Velocidad del cambio de color | 20 = una vuelta completa a la paleta en ~1 minuto; 0 = se queda quieta |
 | Degradado entre los lados y arriba/abajo | Cuánto cambia el color a lo largo del espectro (0 = todo del mismo color) |
 | Color fijo principal / de las puntas | Solo en el modo de colores fijos |
-| Fondo animado / intensidad | Nebulosa, escenario, rejilla retro, bokeh o liso, y cuánto se nota |
+| Fondo animado / intensidad | Nebulosa, escenario, rejilla retro, bokeh, estrellas, panal hexagonal o liso, y cuánto se nota |
 | Color de fondo, luz reactiva, imagen de fondo | Color base, luz que late con el bajo detrás del logo, imagen tuya con ajuste de oscurecido |
 | Mostrar reloj | Formato 12/24 h, segundos, fecha, posición y tamaño |
 | Mostrar frases motivadoras | Cada cuántos minutos cambia (1-30), posición (automática, debajo del logo, arriba o abajo) y tamaño |
@@ -82,7 +103,7 @@ seleccionar el fondo. Si no ves los cambios o las opciones nuevas, reinicia Wall
 | Posición de los graves | A los lados (salen de los discos) o arriba y abajo |
 | Cantidad de barras / grosor / altura | Densidad y tamaño del espectro (en todos los estilos) |
 | Separación del logo | Distancia entre el logo y el espectro |
-| Mostrar picos | Marcas del último máximo que caen despacio (barras y LED) |
+| Mostrar picos | Marcas del último máximo que caen despacio (barras, LED, vinilo y muro de puntos) |
 | Barras también hacia dentro | Reflejo corto de cada barra hacia el logo (estilo 1) |
 | Giro del espectro | Hace girar el espectro alrededor del logo (negativo = al otro lado) |
 | Sensibilidad / suavizado / realce de agudos | Cómo responde a la música |
@@ -107,12 +128,14 @@ para probarlo con una canción. También acepta opciones en la URL, por ejemplo
 | `project.json` | Definición del fondo y de sus opciones para Wallpaper Engine |
 | `index.html`, `js/visualizer.js` | El visualizador, el reloj y las frases (canvas 2D, sin dependencias) |
 | `js/quotes.js` | Las frases motivadoras |
-| `js/silhouette.js` | Contorno de la silueta del logo a 11 separaciones (lo genera `tools/silhouette_contours.py`) |
-| `assets/logo.png` | Logo de 3375×1848 ampliado ×4 con Real-ESRGAN y reducido a ×3, con el fondo negro quitado (transparente, conserva el brillo exterior) |
+| `js/silhouette.js` | Contorno de la silueta del logo a 11 separaciones y medidas del logo (lo genera `tools/silhouette_contours.py`) |
+| `assets/logo.png` | El logo con fondo transparente, ampliado ×4 con Real-ESRGAN: el clásico mide 3375×1848 (conserva el brillo exterior) y el plano 3400×1301 |
 | `fonts/` | Tipografías Michroma (reloj) y Oswald (frases), con licencia SIL Open Font License (`fonts/OFL.txt`) |
 | `preview.jpg` | Miniatura que muestra Wallpaper Engine |
 
-Las 10 versiones se generan con `tools/build_variants.py` a partir de `tools/variants.json` (carpeta
-`wallpaper-engine/` del repositorio). El contorno sale de la transparencia de `assets/logo.png`; si cambias
-el logo, vuelve a generar `js/silhouette.js` con `python3 tools/silhouette_contours.py` (necesita numpy,
-scipy, scikit-image y Pillow) y revisa las constantes `LOGO_*` del principio de `js/visualizer.js`.
+Las 20 versiones se generan con `tools/build_variants.py` a partir de `tools/variants.json` (carpeta
+`wallpaper-engine/` del repositorio); las que llevan `"logo": "plano"` toman `logo.png` y `silhouette.js`
+de `logos/plano/`. El contorno sale de la transparencia del logo; si cambias el logo, vuelve a generar su
+silueta con `python3 tools/silhouette_contours.py logo.png silhouette.js` (necesita numpy, scipy,
+scikit-image y Pillow). El visualizador lee las medidas del logo (proporción y tamaño de la parte opaca)
+de ese mismo archivo, así que no hay que tocar `js/visualizer.js`.

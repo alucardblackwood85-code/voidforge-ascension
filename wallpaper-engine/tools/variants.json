@@ -1,5 +1,5 @@
 {
-  "_comment": "Versiones empaquetadas por build_variants.py. 'props' cambia los valores por defecto de project.json; la carpeta y el .zip llevan el mismo nombre para que no se pisen al descomprimir.",
+  "_comment": "Versiones empaquetadas por build_variants.py. 'props' cambia los valores por defecto de project.json; 'logo' (opcional) usa el logo de wallpaper-engine/logos/<nombre>/ (logo.png + silhouette.js) en vez del de next-level-visualizer; la carpeta y el .zip llevan el mismo nombre para que no se pisen al descomprimir.",
   "variants": [
     { "name": "NL-01-Barras-Silueta", "title": "Next Level 01 · Barras en la silueta",
       "props": { "vizmode": "ringbars", "palette": "spectrum", "bgmode": "nebula" } },
@@ -20,6 +20,26 @@
     { "name": "NL-09-Cordillera", "title": "Next Level 09 · Cordillera",
       "props": { "vizmode": "ridges", "palette": "nextlevel", "bgmode": "bokeh" } },
     { "name": "NL-10-Orbita-Particulas", "title": "Next Level 10 · Órbita de partículas",
-      "props": { "vizmode": "orbit", "palette": "spectrum", "bgmode": "nebula" } }
+      "props": { "vizmode": "orbit", "palette": "spectrum", "bgmode": "nebula" } },
+    { "name": "NL-11-Disco-de-Vinilo", "title": "Next Level 11 · Disco de vinilo", "logo": "plano",
+      "props": { "vizmode": "vinyl", "palette": "nextlevel", "bgmode": "nebula" } },
+    { "name": "NL-12-Tunel-Hexagonal", "title": "Next Level 12 · Túnel hexagonal", "logo": "plano",
+      "props": { "vizmode": "tunnel", "palette": "neon", "bgmode": "nebula", "bgintensity": 40 } },
+    { "name": "NL-13-Fuegos-Artificiales", "title": "Next Level 13 · Fuegos artificiales", "logo": "plano",
+      "props": { "vizmode": "fireworks", "palette": "spectrum", "bgmode": "stars" } },
+    { "name": "NL-14-Tormenta-Electrica", "title": "Next Level 14 · Tormenta eléctrica", "logo": "plano",
+      "props": { "vizmode": "lightning", "palette": "ice", "bgmode": "nebula" } },
+    { "name": "NL-15-Reactor-Futurista", "title": "Next Level 15 · Reactor futurista", "logo": "plano",
+      "props": { "vizmode": "reactor", "palette": "nextlevel", "bgmode": "hex" } },
+    { "name": "NL-16-Muro-de-Puntos", "title": "Next Level 16 · Muro de puntos LED", "logo": "plano",
+      "props": { "vizmode": "dotmatrix", "palette": "neon", "bgmode": "bokeh" } },
+    { "name": "NL-17-Ciudad-3D", "title": "Next Level 17 · Ciudad de bloques 3D", "logo": "plano",
+      "props": { "vizmode": "blocks3d", "palette": "spectrum", "bgmode": "stars" } },
+    { "name": "NL-18-Logo-en-Llamas", "title": "Next Level 18 · Logo en llamas", "logo": "plano",
+      "props": { "vizmode": "flames", "palette": "fire", "bgmode": "plain" } },
+    { "name": "NL-19-Espiral-Galactica", "title": "Next Level 19 · Espiral galáctica", "logo": "plano",
+      "props": { "vizmode": "spiral", "palette": "neon", "bgmode": "stars" } },
+    { "name": "NL-20-Lluvia-Digital", "title": "Next Level 20 · Lluvia digital", "logo": "plano",
+      "props": { "vizmode": "rain", "palette": "ice", "bgmode": "grid" } }
   ]
 }

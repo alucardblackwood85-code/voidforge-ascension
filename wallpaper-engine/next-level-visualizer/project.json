@@ -1,6 +1,6 @@
 {
 	"contentrating": "Everyone",
-	"description": "Visualizador de espectro de audio con el logo NEXT LEVEL: 10 estilos (barras y ondas en la silueta del logo, ecualizador, LED laterales, ondas, rayos, pulsos, cordillera y órbita de partículas), fondos animados, reloj y frases motivadoras que cambian solas. Colores que cambian poco a poco en un degradado suave. Todo configurable.",
+	"description": "Visualizador de espectro de audio con el logo NEXT LEVEL: 20 estilos (barras y ondas en la silueta del logo, ecualizador, LED laterales, ondas, rayos, pulsos, cordillera, órbita de partículas, disco de vinilo, túnel hexagonal, fuegos artificiales, tormenta eléctrica, reactor, muro de puntos LED, ciudad de bloques 3D, logo en llamas, espiral galáctica y lluvia digital), fondos animados, reloj y frases motivadoras que cambian solas. Colores que cambian poco a poco en un degradado suave. Todo configurable.",
 	"file": "index.html",
 	"general": {
 		"properties": {
@@ -55,6 +55,46 @@
 					{
 						"label": "10 · Órbita de partículas",
 						"value": "orbit"
+					},
+					{
+						"label": "11 · Disco de vinilo",
+						"value": "vinyl"
+					},
+					{
+						"label": "12 · Túnel hexagonal",
+						"value": "tunnel"
+					},
+					{
+						"label": "13 · Fuegos artificiales",
+						"value": "fireworks"
+					},
+					{
+						"label": "14 · Tormenta eléctrica",
+						"value": "lightning"
+					},
+					{
+						"label": "15 · Reactor futurista",
+						"value": "reactor"
+					},
+					{
+						"label": "16 · Muro de puntos LED",
+						"value": "dotmatrix"
+					},
+					{
+						"label": "17 · Ciudad de bloques 3D",
+						"value": "blocks3d"
+					},
+					{
+						"label": "18 · Logo en llamas",
+						"value": "flames"
+					},
+					{
+						"label": "19 · Espiral galáctica",
+						"value": "spiral"
+					},
+					{
+						"label": "20 · Lluvia digital",
+						"value": "rain"
 					}
 				]
 			},
@@ -155,6 +195,14 @@
 					{
 						"label": "Luces desenfocadas (bokeh)",
 						"value": "bokeh"
+					},
+					{
+						"label": "Estrellas (viaje espacial)",
+						"value": "stars"
+					},
+					{
+						"label": "Panal hexagonal",
+						"value": "hex"
 					},
 					{
 						"label": "Liso (solo color o imagen)",

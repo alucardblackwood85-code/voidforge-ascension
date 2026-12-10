@@ -3,9 +3,13 @@
 
 Cada versión es una copia de next-level-visualizer/ con otros valores por defecto, su propio título,
 su propia vista previa y una carpeta (y un .zip) con un nombre distinto, para poder instalarlas todas
-a la vez en Wallpaper Engine sin que se reemplacen entre sí.
+a la vez en Wallpaper Engine sin que se reemplacen entre sí. Con "logo": "<nombre>" la versión lleva
+el logo de wallpaper-engine/logos/<nombre>/ (logo.png y su silhouette.js, generado con
+silhouette_contours.py) en lugar del logo de next-level-visualizer/.
 
-Uso: python3 wallpaper-engine/tools/build_variants.py   (necesita Node con Playwright y Pillow)
+Uso: python3 wallpaper-engine/tools/build_variants.py [NL-11 NL-12 ...]   (necesita Node con Playwright y Pillow)
+Sin argumentos empaqueta todas; con argumentos, solo las que empiezan así. versiones.jpg reúne
+siempre todas las que hay en dist/.
 """
 import json
 import re
@@ -21,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'next-level-visualizer'
 DIST = ROOT / 'dist'
 TOOLS = ROOT / 'tools'
+LOGOS = ROOT / 'logos'
 
 
 def js_literal(v):
@@ -50,6 +55,13 @@ def build_variant(v):
     folder = out_dir / name
     shutil.rmtree(out_dir, ignore_errors=True)
     shutil.copytree(SRC, folder)
+    if v.get('logo'):
+        logo_dir = LOGOS / v['logo']
+        for src, dst in ((logo_dir / 'logo.png', folder / 'assets' / 'logo.png'),
+                         (logo_dir / 'silhouette.js', folder / 'js' / 'silhouette.js')):
+            if not src.is_file():
+                sys.exit(f'{name}: falta {src}')
+            shutil.copyfile(src, dst)
 
     project_path = folder / 'project.json'
     project = json.loads(project_path.read_text(encoding='utf-8'))
@@ -93,13 +105,20 @@ def contact_sheet(variants, previews, out):
 
 def main():
     variants = json.loads((TOOLS / 'variants.json').read_text(encoding='utf-8'))['variants']
+    only = tuple(sys.argv[1:])
     DIST.mkdir(exist_ok=True)
-    previews = []
     for v in variants:
-        _, zip_path = build_variant(v)
+        if not only or v['name'].startswith(only):
+            build_variant(v)
+    built, previews = [], []
+    for v in variants:
+        zip_path = DIST / f"{v['name']}.zip"
+        if not zip_path.is_file():
+            continue
         with zipfile.ZipFile(zip_path) as z, z.open(f"{v['name']}/preview.jpg") as f:
             previews.append(Image.open(f).convert('RGB'))
-    contact_sheet(variants, previews, DIST / 'versiones.jpg')
+        built.append(v)
+    contact_sheet(built, previews, DIST / 'versiones.jpg')
     print('versiones.jpg')
 
 

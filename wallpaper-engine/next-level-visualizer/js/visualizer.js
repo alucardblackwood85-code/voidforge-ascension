@@ -14,12 +14,14 @@
   'use strict';
 
   // ---------------------------------------------------------------------------
-  // Logo (assets/logo.png mide 1125x616, logo opaco centrado y fondo transparente)
+  // Logo: assets/logo.png (logo opaco centrado y fondo transparente). Sus medidas vienen en
+  // js/silhouette.js, generado junto con el contorno; cada versión puede llevar otro logo.
   // ---------------------------------------------------------------------------
   const LOGO_SRC = 'assets/logo.png';
-  const LOGO_ASPECT = 616 / 1125;   // alto / ancho de la imagen
-  const LOGO_SOLID_W = 1083 / 1125; // fracción del ancho ocupada por el logo opaco
-  const LOGO_SOLID_H = 0.364;       // medio alto del logo opaco, en unidades de medio ancho
+  const LOGO_INFO = (window.NL_SILHOUETTE && window.NL_SILHOUETTE.logo) || { aspect: 616 / 1125, solidW: 1083 / 1125, solidH: 0.364 };
+  const LOGO_ASPECT = LOGO_INFO.aspect;   // alto / ancho de la imagen
+  const LOGO_SOLID_W = LOGO_INFO.solidW;  // fracción del ancho ocupada por el logo opaco
+  const LOGO_SOLID_H = LOGO_INFO.solidH;  // medio alto del logo opaco, en unidades de medio ancho
 
   // Formas geométricas alternativas, en unidades de medio ancho del logo opaco
   const SHAPES = {
@@ -39,6 +41,9 @@
 
   // Estilos del visualizador. ring: usa el contorno alrededor del logo. area: franja vertical
   // (fracción de la pantalla) donde va el logo. quote: dónde va la frase en modo automático.
+  // fit: [medio ancho, medio alto] que ocupa el estilo alrededor del centro, en medios anchos del
+  // logo (para dimensionar el logo). sym: se queda centrado y se reduce si hay reloj o frase.
+  // qext: distancia del centro a la frase cuando va debajo (en medios anchos del logo).
   const MODES = {
     ringbars: { ring: true, area: [0, 1], quote: 'ring' },
     ringwaves: { ring: true, area: [0, 1], quote: 'ring' },
@@ -50,6 +55,16 @@
     pulses: { ring: true, area: [0, 1], quote: 'ring', len: 0.3 },
     ridges: { ring: false, area: [0.1, 0.66], quote: 'top' },
     orbit: { ring: true, area: [0, 1], quote: 'ring' },
+    vinyl: { ring: false, sym: true, area: [0, 1], quote: 'logo', fit: [1.3, 0.98], qext: 0.86 },
+    tunnel: { ring: false, area: [0, 1], quote: 'bottom' },
+    fireworks: { ring: false, area: [0.12, 0.88], quote: 'logo' },
+    lightning: { ring: false, area: [0, 1], quote: 'bottom' },
+    reactor: { ring: false, sym: true, area: [0, 1], quote: 'logo', fit: [1.62, 0.8], qext: 0.76 },
+    dotmatrix: { ring: false, area: [0, 1], quote: 'bottom' },
+    blocks3d: { ring: false, area: [0.1, 0.58], quote: 'top' },
+    flames: { ring: false, area: [0.24, 0.96], quote: 'logo', qext: 0.48 },
+    spiral: { ring: false, sym: true, area: [0, 1], quote: 'bottom' },
+    rain: { ring: false, area: [0, 1], quote: 'bottom' },
   };
 
   // ---------------------------------------------------------------------------
@@ -429,6 +444,7 @@
     bgNeb.height = Math.max(1, Math.round(H / 8));
     dirty.geo = dirty.bg = dirty.dust = dirty.overlay = true;
     BACKGROUNDS.bokeh.reset();
+    BACKGROUNDS.stars.reset();
   }
 
   function buildGeometry() {
@@ -444,22 +460,24 @@
     for (let i = 0; i < M; i++) { ex = Math.max(ex, Math.abs(x[i])); ey = Math.max(ey, Math.abs(y[i])); }
     ringEy = ey;
     const roomK = mode.ring ? (mode.len !== undefined ? mode.len : lenK) : 0.03;
+    const fitX = Math.max(ex * pulseK + roomK, mode.fit ? mode.fit[0] : 0);
+    const fitY = Math.max(ey * pulseK + roomK, mode.fit ? mode.fit[1] : 0);
     const base = Math.min(W, H * 16 / 9);
     const margin = 4 * dpr;
     cx = W / 2;
     const place = (at, ab) => {
       cy = H * (at + ab) / 2;
-      const fitH = (H * (ab - at) / 2 - margin) / (ey * pulseK + roomK);
-      const fitW = (W / 2 - margin) / (ex * pulseK + roomK);
+      const fitH = (H * (ab - at) / 2 - margin) / fitY;
+      const fitW = (W / 2 - margin) / fitX;
       sw = Math.max(10, Math.min(base * cfg.logosize / 100 * LOGO_SOLID_W / 2, fitH, fitW));
-      const e = (ey * pulseK + roomK) * sw;
+      const e = fitY * sw;
       return [cy - e, cy + e];
     };
     let [at, ab] = mode.area;
     const [y0, y1] = place(at, ab);
     const res = reservedBands();
     if (y0 < res.top || y1 > H - res.bottom) {
-      if (mode.ring) { // el anillo se queda centrado y se reduce
+      if (mode.ring || mode.sym) { // el anillo se queda centrado y se reduce
         const t = Math.max(at, res.top / H, res.bottom / H);
         at = t; ab = Math.min(ab, 1 - t);
       } else {
@@ -468,9 +486,10 @@
       if (ab - at > 0.15) place(at, ab); else { [at, ab] = mode.area; place(at, ab); }
     }
     // la frase va debajo del anillo: si no cabe en la pantalla, el anillo sube y se reduce un poco
-    if (mode.ring && cfg.quotes && quotePos() === 'ring') {
+    const qpos = cfg.quotes ? quotePos() : '';
+    if ((mode.ring && qpos === 'ring') || (mode.sym && qpos === 'logo')) {
       const qh = quoteHeightCss() * dpr;
-      for (let k = 0; k < 16 && ab - at > 0.3 && cy + (ey * pulseK + lenK * 0.6) * sw + H * 0.03 + qh > H * 0.975; k++) {
+      for (let k = 0; k < 16 && ab - at > 0.3 && cy + quoteExt(qpos) + H * 0.03 + qh > H * 0.975; k++) {
         ab -= 0.015;
         place(at, ab);
       }
@@ -849,6 +868,99 @@
         ctx.globalAlpha = clamp01(I);
         ctx.drawImage(bgLow, 0, 0, W, H);
         ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      },
+    },
+
+    // Estrellas: viaje por el espacio; aceleran con la música y dan un salto en cada golpe
+    stars: {
+      items: [], speed: 0,
+      reset() { this.items = []; },
+      spawn(s, far) {
+        s.x = (Math.random() * 2 - 1) * 1.2; s.y = (Math.random() * 2 - 1) * 0.8;
+        s.z = far ? 1 : 0.05 + Math.random() * 0.95; s.pz = s.z; s.t = Math.random();
+      },
+      draw(I, dt) {
+        if (!this.items.length) for (let i = 0; i < 420; i++) { const s = {}; this.spawn(s, false); this.items.push(s); }
+        const target = 0.05 + Math.min(0.9, energyEnv * 1.3) + beatFlash * 0.7;
+        this.speed += (target - this.speed) * Math.min(1, dt * 3);
+        const F = Math.max(W, H) * 0.5, X = W / 2, Y = H / 2, paths = [];
+        for (let a = 0; a < 5; a++) paths.push(new Path2D());
+        for (const s of this.items) {
+          s.pz = s.z;
+          s.z -= dt * this.speed * 0.5;
+          if (s.z <= 0.02) { this.spawn(s, true); continue; }
+          const x = X + (s.x / s.z) * F, y = Y + (s.y / s.z) * F;
+          if (x < -50 || x > W + 50 || y < -50 || y > H + 50) { this.spawn(s, true); continue; }
+          const px = X + (s.x / s.pz) * F, py = Y + (s.y / s.pz) * F;
+          const a = Math.min(4, Math.floor((1 - s.z) * 5));
+          paths[a].moveTo(px, py);
+          paths[a].lineTo(x + 0.01, y);
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        for (let a = 0; a < 5; a++) {
+          ctx.strokeStyle = rgba(mix(accent, WHITE, 0.55 + a * 0.08), clamp01(I * (0.15 + a * 0.2)));
+          ctx.lineWidth = Math.max(1, (0.6 + a * 0.45) * ps);
+          ctx.stroke(paths[a]);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+      },
+    },
+
+    // Panal hexagonal: rejilla de hexágonos; cada golpe lanza una onda que enciende las celdas
+    hex: {
+      grid: null, key: '', waves: [], last: 0,
+      build() {
+        const key = W + 'x' + H;
+        if (key === this.key) return;
+        this.key = key;
+        if (!this.grid) this.grid = mk();
+        const [c, g] = this.grid, R = Math.max(W, H) / 30, hw = R * Math.sqrt(3) / 2;
+        c.width = W; c.height = H;
+        this.cells = [];
+        for (let row = -1, y = 0; y < H + R * 2; row++, y = row * R * 1.5) {
+          for (let x = (row & 1) ? hw : 0; x < W + hw * 2; x += hw * 2) this.cells.push([x, y]);
+        }
+        this.R = R;
+        g.strokeStyle = '#fff';
+        g.lineWidth = Math.max(1, ps);
+        g.beginPath();
+        for (const [x, y] of this.cells) this.hexPath(g, x, y, R * 0.94);
+        g.stroke();
+      },
+      hexPath(g, x, y, r) {
+        for (let i = 0; i < 6; i++) {
+          const a = Math.PI / 6 + i * (Math.PI / 3), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+          if (i) g.lineTo(px, py); else g.moveTo(px, py);
+        }
+        g.closePath();
+      },
+      draw(I, dt) {
+        this.build();
+        if (lastBeat !== this.last) { this.last = lastBeat; if (this.waves.length < 4) this.waves.push({ r: 0, s: 0.6 + beatFlash * 0.4 }); }
+        const reach = Math.hypot(W, H) * 0.55, speed = reach * 0.7;
+        for (const w of this.waves) w.r += speed * dt;
+        this.waves = this.waves.filter((w) => w.r < reach + this.R * 2);
+        ctx.globalAlpha = clamp01(I * (0.1 + 0.08 * Math.min(1, energyEnv * 2)));
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(this.grid[0], 0, 0);
+        ctx.globalAlpha = 1;
+        if (this.waves.length) {
+          const X = W / 2, Y = H / 2, band = this.R * 2.2, paths = [];
+          for (let a = 0; a < 5; a++) paths.push(new Path2D());
+          for (const [x, y] of this.cells) {
+            const d = Math.hypot(x - X, y - Y);
+            let v = 0;
+            for (const w of this.waves) { const q = 1 - Math.abs(d - w.r) / band; if (q > v) v = q * w.s * (1 - w.r / (reach + this.R * 2)); }
+            if (v <= 0.05) continue;
+            this.hexPath(paths[Math.min(4, Math.floor(v * 5))], x, y, this.R * 0.86);
+          }
+          for (let a = 0; a < 5; a++) {
+            ctx.fillStyle = rgba(accent, clamp01(I * (a + 1) * 0.07));
+            ctx.fill(paths[a]);
+          }
+        }
         ctx.globalCompositeOperation = 'source-over';
       },
     },
@@ -1561,6 +1673,960 @@
     },
   };
 
+  // ===========================================================================
+  // Estilos 11-20 (pensados para el logo plano; funcionan con cualquier logo)
+  // ===========================================================================
+
+  // franja vertical libre (px del lienzo) que dejan el reloj y la frase, para estilos de lado a lado
+  function freeBand(reach) {
+    let top = 0, bot = H;
+    if (clockBox && (clockBox.x0 < cx - reach || clockBox.x1 > cx + reach)) {
+      if (clockBox.y1 < cy) top = clockBox.y1; else if (clockBox.y0 > cy) bot = clockBox.y0;
+    }
+    if (quoteBand) {
+      if (quoteBand.y0 > cy) bot = Math.min(bot, quoteBand.y0); else top = Math.max(top, quoteBand.y1);
+    }
+    return { top, bot };
+  }
+
+  // espectro en espejo para columnas: c de 0 a C-1; graves en el centro, agudos en los bordes
+  const colT = (c, C) => Math.abs(c - (C - 1) / 2) / ((C - 1) / 2 || 1);
+  const colSpec = (c, C) => spec(colT(c, C), c < C / 2 ? 0 : 1);
+  // media de una zona del espectro (f0-f1), ambos canales
+  function bandAvg(f0, f1) {
+    let s = 0;
+    for (let i = 0; i < 8; i++) s += spec(f0 + (f1 - f0) * (i / 7), 2);
+    return s / 8;
+  }
+  // punto de una elipse en el ángulo th y su normal hacia fuera
+  function ellPt(X, Y, rx, ry, th) {
+    const c = Math.cos(th), s = Math.sin(th);
+    let nx = c / rx, ny = s / ry;
+    const l = Math.hypot(nx, ny) || 1;
+    return [X + c * rx, Y + s * ry, nx / l, ny / l];
+  }
+  // círculo difuminado (sprite) de un color, para fuego y destellos
+  function paintSoft(g, size, col, core, a) {
+    g.clearRect(0, 0, size, size);
+    const r = size / 2, gr = g.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, rgba(mix(col, WHITE, core), a));
+    gr.addColorStop(0.4, rgba(col, a * 0.5));
+    gr.addColorStop(1, rgba(col, 0));
+    g.fillStyle = gr;
+    g.fillRect(0, 0, size, size);
+  }
+  // borra con suavidad lo dibujado detrás del reloj y de la frase (para estilos que llenan la pantalla)
+  function clearTextAreas(g, strength) {
+    const boxes = [];
+    if (clockBox) boxes.push(clockBox);
+    if (quoteBand && quoteBand.x1 > quoteBand.x0) boxes.push(quoteBand);
+    if (!boxes.length) return;
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    for (const b of boxes) {
+      const bx = (b.x0 + b.x1) / 2, by = (b.y0 + b.y1) / 2;
+      const rx = (b.x1 - b.x0) / 2 + H * 0.05, ry = (b.y1 - b.y0) / 2 + H * 0.05;
+      g.setTransform(rx, 0, 0, ry, bx, by);
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1.414);
+      gr.addColorStop(0, `rgba(0,0,0,${strength})`);
+      gr.addColorStop(0.62, `rgba(0,0,0,${strength})`);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(-1.5, -1.5, 3, 3);
+    }
+    g.restore();
+  }
+  const ALPHA_STEPS = 6; // los trazos con transparencia parecida se dibujan juntos (más rápido)
+
+  // 11 · Disco de vinilo: un plato que gira detrás del logo, en perspectiva, con barras en el borde
+  MODE_IMPL.vinyl = {
+    rot: 0, K: 0,
+    reset() { this.K = 0; },
+    update(dt) {
+      const K = Math.max(48, Math.min(240, Math.round(cfg.barcount / 1.4)));
+      if (K !== this.K) { this.K = K; this.val = new Float32Array(K); this.peak = new Float32Array(K); this.hold = new Float32Array(K); }
+      this.rot += dt * (0.6 + Math.min(2.5, energyEnv * 3)) * (cfg.spin < 0 ? -1 : 1);
+      for (let k = 0; k < K; k++) {
+        const u = ((k + 0.5) / K) * 4 + spinOffset * 4;
+        const v = spec(ringF(u), ringCh(u));
+        this.val[k] = v;
+        if (v >= this.peak[k]) { this.peak[k] = v; this.hold[k] = 0.25; }
+        else if ((this.hold[k] -= dt) <= 0) this.peak[k] = Math.max(v, this.peak[k] - dt * 0.5);
+      }
+    },
+    geo(S) { const rx = sw * S * 1.18; return { rx, ry: rx * 0.44, len: maxLen * 0.85 }; },
+    bar(k, G, X, Y) {
+      const th = ((k + 0.5) / this.K) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th);
+      let dx = c * 0.35, dy = s;
+      const l = Math.hypot(dx, dy) || 1;
+      dx /= l; dy /= l;
+      return { x: X + c * G.rx, y: Y + s * G.ry, dx, dy, u: ((k + 0.5) / this.K) * 4 };
+    },
+    beat(strength, count) {
+      if (!this.K) return;
+      const G = this.geo(curS);
+      for (let n = 0; n < count; n++) {
+        let k = (Math.random() * this.K) | 0;
+        for (let j = 0; j < 2; j++) { const c = (Math.random() * this.K) | 0; if (this.val[c] > this.val[k]) k = c; }
+        const b = this.bar(k, G, cx, cy), d = minLen + this.val[k] * G.len;
+        spark(b.x + b.dx * d, b.y + b.dy * d, b.dx, b.dy, 0.5 + strength, ringP(b.u));
+      }
+    },
+    draw(g, S, ox, oy) {
+      if (!this.K) return;
+      const X = cx + ox, Y = cy + oy, G = this.geo(S), bassN = Math.min(1, bassEnv * 1.25), k = G.ry / G.rx;
+      // disco negro con surcos
+      const disc = g.createRadialGradient(X, Y, G.rx * 0.1, X, Y, G.rx);
+      disc.addColorStop(0, '#1a1c24'); disc.addColorStop(0.75, '#0c0d12'); disc.addColorStop(1, '#040506');
+      g.save();
+      g.translate(X, Y); g.scale(1, k); g.translate(-X, -Y);
+      g.fillStyle = disc;
+      g.beginPath(); g.arc(X, Y, G.rx, 0, Math.PI * 2); g.fill();
+      // reflejo que gira (se ve el giro del disco)
+      if (g.createConicGradient) {
+        const sh = g.createConicGradient(this.rot, X, Y), a = 0.09 + 0.1 * bassN;
+        for (const o of [0, 0.5]) {
+          sh.addColorStop(o, 'rgba(255,255,255,0)');
+          sh.addColorStop(o + 0.06, `rgba(255,255,255,${a})`);
+          sh.addColorStop(o + 0.13, 'rgba(255,255,255,0)');
+        }
+        sh.addColorStop(1, 'rgba(255,255,255,0)');
+        g.globalCompositeOperation = 'lighter';
+        g.fillStyle = sh;
+        g.beginPath(); g.arc(X, Y, G.rx * 0.985, 0, Math.PI * 2); g.fill();
+        g.globalCompositeOperation = 'source-over';
+      }
+      g.restore();
+      g.lineWidth = Math.max(1, 0.9 * ps);
+      g.strokeStyle = 'rgba(255,255,255,0.05)';
+      g.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const r = G.rx * (0.34 + 0.62 * (i / 15));
+        g.moveTo(X + r, Y);
+        g.ellipse(X, Y, r, r * k, 0, 0, Math.PI * 2);
+      }
+      g.stroke();
+      // borde iluminado
+      g.globalCompositeOperation = 'lighter';
+      g.lineWidth = (1.5 + 2.5 * bassN) * Math.sqrt(ps * unit);
+      g.strokeStyle = ringGradient(g, 0, 0.55 + 0.45 * bassN, 0.2, ox, oy);
+      g.beginPath(); g.ellipse(X, Y, G.rx, G.ry, 0, 0, Math.PI * 2); g.stroke();
+      g.globalCompositeOperation = 'source-over';
+      // barras de pie sobre el borde
+      const per = Math.PI * (3 * (G.rx + G.ry) - Math.sqrt((3 * G.rx + G.ry) * (G.rx + 3 * G.ry)));
+      const bw = Math.max(1, Math.min(40 * ps, (per / this.K) * Math.max(5, cfg.barwidth) / 100));
+      g.lineWidth = bw;
+      g.lineCap = 'round';
+      for (let i = 0; i < this.K; i++) {
+        const b = this.bar(i, G, X, Y), v = this.val[i];
+        const x0 = b.x + b.dx * bw * 0.6, y0 = b.y + b.dy * bw * 0.6, len = minLen + v * G.len;
+        const p = ringP(b.u), t = Math.min(1, Math.pow(v, 0.7) * 1.3);
+        if (len < bw * 1.2) g.strokeStyle = rgba(tone(p));
+        else {
+          const gr = g.createLinearGradient(x0, y0, x0 + b.dx * len, y0 + b.dy * len);
+          gr.addColorStop(0, rgba(tone(p)));
+          gr.addColorStop(1, rgba(toneTip(p, t)));
+          g.strokeStyle = gr;
+        }
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + b.dx * len, y0 + b.dy * len); g.stroke();
+      }
+      if (cfg.peaks) {
+        g.strokeStyle = rgba(cycleMode ? mix(accent, WHITE, 0.6) : cfg.color2, 0.85);
+        g.lineWidth = bw * 0.8;
+        g.beginPath();
+        for (let i = 0; i < this.K; i++) {
+          if (this.peak[i] - this.val[i] < 0.02) continue;
+          const b = this.bar(i, G, X, Y), d = bw * 0.6 + minLen + this.peak[i] * G.len + bw * 1.1;
+          g.moveTo(b.x + b.dx * d, b.y + b.dy * d);
+          g.lineTo(b.x + b.dx * (d + bw * 0.15), b.y + b.dy * (d + bw * 0.15));
+        }
+        g.stroke();
+      }
+    },
+  };
+
+  // 12 · Túnel hexagonal: hexágonos que vienen hacia la pantalla; los cercanos siguen a los graves
+  MODE_IMPL.tunnel = {
+    rings: [], since: 0, rot: 0, boost: 0, gap: 0.22,
+    reset() { this.rings = []; this.since = 0; },
+    r0() { return Math.max(8, sw * 0.1); },
+    smax() { return Math.log((Math.hypot(W, H) * 0.62) / this.r0()); },
+    update(dt) {
+      const smax = this.smax();
+      if (!this.rings.length) for (let s = smax - 0.05; s > 0; s -= this.gap) this.rings.push({ s, flash: 0 });
+      const speed = 0.3 + Math.min(1.6, energyEnv * 2.4) + this.boost;
+      this.boost *= Math.exp(-2.5 * dt);
+      this.rot += dt * 0.06 * (1 + Math.min(2, energyEnv * 3)) * (cfg.spin < 0 ? -1 : 1);
+      for (const r of this.rings) { r.s += dt * speed; r.flash *= Math.exp(-4 * dt); }
+      this.since += dt * speed;
+      while (this.since >= this.gap) { this.since -= this.gap; this.rings.push({ s: this.since, flash: 0 }); }
+      this.rings = this.rings.filter((r) => r.s < smax);
+    },
+    vertex(R, a, X, Y) { return [X + Math.cos(a) * R * 1.3, Y + Math.sin(a) * R]; },
+    beat(strength, count) {
+      this.boost = Math.min(1.6, this.boost + strength * 0.9);
+      let best = null;
+      for (const r of this.rings) if (r.s > 1.2 && (!best || r.s < best.s)) best = r;
+      if (best) best.flash = Math.max(best.flash, strength);
+      const R = this.r0() * Math.exp(Math.min(this.smax() * 0.6, 2.2));
+      for (let n = 0; n < count; n++) {
+        const a = this.rot + ((Math.random() * 6) | 0) * (Math.PI / 3);
+        const [x, y] = this.vertex(R, a, cx, cy);
+        spark(x, y, Math.cos(a) * 1.3, Math.sin(a), 0.6 + strength, Math.random() * spreadK());
+      }
+    },
+    draw(g, S, ox, oy) {
+      const X = cx + ox, Y = cy + oy, r0 = this.r0(), smax = this.smax(), lw0 = Math.sqrt(ps * unit);
+      const bassN = Math.min(1, bassEnv * 1.25);
+      g.globalCompositeOperation = 'lighter';
+      g.lineJoin = 'round';
+      g.lineCap = 'round';
+      // brillo del fondo del túnel
+      const core = g.createRadialGradient(X, Y, 0, X, Y, sw * S * 1.5);
+      core.addColorStop(0, rgba(accent, 0.22 + 0.3 * bassN));
+      core.addColorStop(1, rgba(accent, 0));
+      g.fillStyle = core;
+      g.fillRect(X - sw * 3, Y - sw * 3, sw * 6, sw * 6);
+      // aristas del túnel
+      g.strokeStyle = rgba(accent, 0.1);
+      g.lineWidth = lw0;
+      g.beginPath();
+      const Rf = r0 * Math.exp(smax);
+      for (let i = 0; i < 6; i++) {
+        const a = this.rot + i * (Math.PI / 3);
+        const [x0, y0] = this.vertex(r0 * 2, a, X, Y), [x1, y1] = this.vertex(Rf, a + smax * 0.12, X, Y);
+        g.moveTo(x0, y0); g.lineTo(x1, y1);
+      }
+      g.stroke();
+      // anillos: cerca (grandes) = graves, lejos (pequeños) = agudos
+      for (const ring of this.rings) {
+        const R = r0 * Math.exp(ring.s), q = ring.s / smax, f = 1 - q;
+        const fade = Math.min(1, ring.s / 0.7) * Math.min(1, (smax - ring.s) / 0.45);
+        if (fade <= 0.01) continue;
+        const a0 = this.rot + ring.s * 0.12;
+        const vL = spec(f, 0), vR = spec(f, 1);
+        const pts = [];
+        for (let i = 0; i < 6; i++) pts.push(this.vertex(R, a0 + i * (Math.PI / 3), X, Y));
+        for (let i = 0; i < 6; i++) {
+          const j = (i + 1) % 6, mxx = (pts[i][0] + pts[j][0]) / 2;
+          const v = Math.min(1, (mxx < X ? vL : vR) * (0.85 + 0.3 * Math.abs(Math.sin(a0 + (i + 0.5) * (Math.PI / 3)))));
+          const c = mix(tone(posP(f) + i * 0.008), WHITE, 0.25 * v + 0.5 * ring.flash);
+          g.strokeStyle = rgba(c, fade * (0.12 + 0.88 * v + ring.flash));
+          g.lineWidth = lw0 * (0.6 + q * q * 7) * (0.5 + 0.9 * v + ring.flash);
+          g.beginPath(); g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[j][0], pts[j][1]); g.stroke();
+        }
+      }
+      g.globalCompositeOperation = 'source-over';
+    },
+  };
+
+  // 13 · Fuegos artificiales: cohetes que estallan con los golpes de bajo
+  MODE_IMPL.fireworks = {
+    rockets: [], bursts: [], acc: 0,
+    reset() { this.rockets = []; this.bursts = []; this.acc = 0; },
+    launch(strength) {
+      if (this.rockets.length > 6 || this.bursts.length > 9) return;
+      const apex = H * (0.08 + Math.random() * 0.4), gy = H * 0.9;
+      this.rockets.push({
+        x: W * (0.06 + Math.random() * 0.88), y: H + 10 * ps, vx: (Math.random() - 0.5) * W * 0.05,
+        vy: -Math.sqrt(2 * gy * (H - apex)), gy, s: strength, p: Math.random(),
+      });
+    },
+    explode(r) {
+      const s = r.s, kind = Math.random(), K = Math.round((45 + 95 * s) * (0.55 + cfg.particleamount / 100 * 0.9));
+      const ring = kind < 0.3, willow = kind > 0.82;
+      const v0 = H * (0.24 + 0.26 * s) * (willow ? 0.7 : 1);
+      const parts = [];
+      for (let i = 0; i < K; i++) {
+        const a = ring ? (i / K) * Math.PI * 2 : Math.random() * Math.PI * 2;
+        const sp = v0 * (ring ? 0.95 + Math.random() * 0.1 : Math.sqrt(Math.random()) * (0.4 + Math.random() * 0.6));
+        parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, ph: Math.random() * 6.28 });
+      }
+      this.bursts.push({
+        parts, x: r.x, y: r.y, age: 0, life: (willow ? 2.6 : 1.5) + Math.random() * 0.6, willow,
+        p: r.p, two: Math.random() < 0.4, w: (2 + s * 2.2) * Math.sqrt(ps * unit),
+      });
+    },
+    update(dt) {
+      this.acc += dt * (0.18 + Math.min(2, energyEnv * 3)) * (1 - 0.7 * idleMix);
+      while (this.acc >= 1) { this.acc -= 1; this.launch(0.35 + Math.random() * 0.3); }
+      for (let i = this.rockets.length - 1; i >= 0; i--) {
+        const r = this.rockets[i];
+        r.vy += r.gy * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+        if (Math.random() < 0.6 && cfg.particles) spark(r.x, r.y, -r.vx * 0.2, 1, 0.05, r.p * spreadK());
+        if (r.vy >= -H * 0.05) { this.explode(r); this.rockets.splice(i, 1); }
+      }
+      for (let i = this.bursts.length - 1; i >= 0; i--) {
+        const b = this.bursts[i];
+        b.age += dt;
+        if (b.age >= b.life) { this.bursts.splice(i, 1); continue; }
+        const drag = Math.exp(-(b.willow ? 2.2 : 1.5) * dt), gy = H * (b.willow ? 0.32 : 0.2);
+        for (const p of b.parts) { p.vx *= drag; p.vy = p.vy * drag + gy * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+      }
+    },
+    beat(strength) {
+      this.launch(strength);
+      if (strength > 0.75) this.launch(strength * 0.8);
+    },
+    draw(g, S, ox, oy) {
+      const treb = bandAvg(0.55, 1), energy = Math.min(1, energyEnv * 2.5);
+      g.globalCompositeOperation = 'lighter';
+      g.lineCap = 'round';
+      // cohetes subiendo
+      g.lineWidth = 2 * Math.sqrt(ps * unit);
+      for (const r of this.rockets) {
+        g.strokeStyle = rgba(mix(tone(r.p * spreadK()), WHITE, 0.6), 0.9);
+        g.beginPath(); g.moveTo(r.x + ox, r.y + oy); g.lineTo(r.x - r.vx * 0.05 + ox, r.y - r.vy * 0.05 + oy); g.stroke();
+      }
+      for (const b of this.bursts) {
+        const t = b.age / b.life;
+        // destello del estallido
+        if (b.age < 0.25) {
+          const fr = H * 0.12, fl = g.createRadialGradient(b.x + ox, b.y + oy, 0, b.x + ox, b.y + oy, fr), fa = 0.4 * Math.pow(1 - b.age / 0.25, 2);
+          fl.addColorStop(0, rgba(mix(tone(b.p * spreadK()), WHITE, 0.7), fa));
+          fl.addColorStop(0.3, rgba(tone(b.p * spreadK()), fa * 0.3));
+          fl.addColorStop(1, rgba(tone(b.p * spreadK()), 0));
+          g.fillStyle = fl;
+          g.fillRect(b.x + ox - fr, b.y + oy - fr, fr * 2, fr * 2);
+        }
+        const base = Math.pow(1 - t, b.willow ? 0.9 : 1.2) * (0.8 + 0.4 * energy);
+        const c1 = b.willow ? mix(tone(b.p * spreadK()), [1, 0.82, 0.45], 0.6) : mix(tone(b.p * spreadK()), WHITE, 0.2);
+        const c2 = b.two ? mix(tone(b.p * spreadK() + 0.33), WHITE, 0.3) : c1;
+        const k = b.willow ? 0.1 : 0.06;
+        g.lineWidth = b.w * (1 - 0.5 * t);
+        for (let half = 0; half < 2; half++) {
+          const paths = [];
+          for (let a = 0; a < ALPHA_STEPS; a++) paths.push(new Path2D());
+          for (let i = half; i < b.parts.length; i += 2) {
+            const p = b.parts[i];
+            const tw = 0.6 + 0.4 * Math.sin(p.ph + time * 23) * Math.min(1, treb * 1.6 + t * 0.6);
+            const a = Math.min(ALPHA_STEPS - 1, Math.floor(base * tw * ALPHA_STEPS));
+            if (a < 0) continue;
+            paths[a].moveTo(p.x + ox, p.y + oy);
+            paths[a].lineTo(p.x - p.vx * k + ox, p.y - p.vy * k + oy);
+          }
+          g.strokeStyle = rgba(half ? c2 : c1);
+          for (let a = 0; a < ALPHA_STEPS; a++) { g.globalAlpha = (a + 1) / ALPHA_STEPS; g.stroke(paths[a]); }
+        }
+        g.globalAlpha = 1;
+      }
+      g.globalCompositeOperation = 'source-over';
+    },
+  };
+
+  // 14 · Tormenta eléctrica: rayos que salen del contorno del logo con los graves y arcos que lo recorren
+  MODE_IMPL.lightning = {
+    bolts: [], acc: 0, val: null,
+    reset() { this.bolts = []; this.val = null; this.acc = 0; },
+    update(dt) {
+      if (!this.val || this.val.length !== N) this.val = new Float32Array(N);
+      let mid = 0;
+      for (let k = 0; k < N; k++) {
+        const u = arcU[k] + spinOffset * 4;
+        this.val[k] = spec(ringF(u), ringCh(u));
+        mid += this.val[k];
+      }
+      mid /= N;
+      for (const b of this.bolts) b.age += dt;
+      this.bolts = this.bolts.filter((b) => b.age < b.life);
+      this.acc += dt * (2 + mid * mid * 60);
+      while (this.acc >= 1) { this.acc -= 1; if (this.bolts.length < 40) this.crawl(); }
+    },
+    pick() {
+      let k = (Math.random() * N) | 0;
+      for (let j = 0; j < 3; j++) { const c = (Math.random() * N) | 0; if (this.val[c] > this.val[k]) k = c; }
+      return k;
+    },
+    // desplazamiento del punto medio: devuelve [x0, y0, x1, y1, ...]
+    path(x0, y0, x1, y1, rough, depth) {
+      let pts = [x0, y0, x1, y1], amp = Math.hypot(x1 - x0, y1 - y0) * rough;
+      for (let d = 0; d < depth; d++) {
+        const np = [pts[0], pts[1]];
+        for (let i = 0; i < pts.length - 2; i += 2) {
+          const ax = pts[i], ay = pts[i + 1], bx = pts[i + 2], by = pts[i + 3];
+          const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, off = (Math.random() * 2 - 1) * amp;
+          np.push((ax + bx) / 2 - (dy / l) * off, (ay + by) / 2 + (dx / l) * off, bx, by);
+        }
+        pts = np;
+        amp *= 0.55;
+      }
+      return pts;
+    },
+    strike(k, strength) {
+      const bx = cx + baseX[k] * curS + normX[k] * barW, by = cy + baseY[k] * curS + normY[k] * barW;
+      let dx = normX[k] + (Math.random() - 0.5) * 0.7, dy = normY[k] + (Math.random() - 0.5) * 0.7;
+      const l = Math.hypot(dx, dy) || 1;
+      dx /= l; dy /= l;
+      const tx = dx > 0.01 ? (W - bx) / dx : dx < -0.01 ? bx / -dx : 1e9;
+      const ty = dy > 0.01 ? (H - by) / dy : dy < -0.01 ? by / -dy : 1e9;
+      const L = Math.min(tx, ty) * (0.4 + 0.55 * Math.random()) * (0.65 + 0.35 * strength);
+      const main = this.path(bx, by, bx + dx * L, by + dy * L, 0.17, 7), br = [];
+      const nb = 1 + Math.floor(strength * 3 * Math.random() + strength);
+      for (let b = 0; b < nb; b++) {
+        const i = 2 * (4 + ((Math.random() * (main.length / 2 - 8)) | 0));
+        const a = Math.atan2(dy, dx) + (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.6), bl = L * (0.15 + Math.random() * 0.3);
+        br.push(this.path(main[i], main[i + 1], main[i] + Math.cos(a) * bl, main[i + 1] + Math.sin(a) * bl, 0.22, 5));
+      }
+      this.bolts.push({ pts: main, br, age: 0, life: 0.2 + 0.28 * strength, w: 1 + strength, p: ringP(arcU[k]), big: true });
+    },
+    // arco corto que salta entre dos puntos cercanos del contorno, por fuera del logo
+    crawl() {
+      const k = this.pick(), j = (k + 2 + ((Math.random() * N * 0.05) | 0)) % N;
+      const o1 = barW * 0.5 + 2 * ps + this.val[k] * maxLen * 0.3, o2 = barW * 0.5 + 2 * ps + this.val[j] * maxLen * 0.3;
+      const pts = this.path(cx + baseX[k] * curS + normX[k] * o1, cy + baseY[k] * curS + normY[k] * o1,
+        cx + baseX[j] * curS + normX[j] * o2, cy + baseY[j] * curS + normY[j] * o2, 0.35, 4);
+      this.bolts.push({ pts, br: [], age: 0, life: 0.05 + Math.random() * 0.12, w: 0.35 + this.val[k] * 0.8, p: ringP(arcU[k]), big: false });
+    },
+    beat(strength, count) {
+      if (!this.val) return;
+      const n = 1 + Math.round(strength * 2.5);
+      for (let i = 0; i < n; i++) this.strike(this.pick(), strength);
+      for (let i = 0; i < count; i++) {
+        const b = this.bolts[this.bolts.length - 1 - (i % n)];
+        if (!b || !b.big) continue;
+        const e = b.pts.length - 2;
+        spark(b.pts[e], b.pts[e + 1], b.pts[e] - b.pts[e - 2], b.pts[e + 1] - b.pts[e - 1], 0.5 + strength, b.p);
+      }
+    },
+    stroke(g, pts, w, c, a) {
+      g.strokeStyle = rgba(c, a);
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(pts[0], pts[1]);
+      for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+      g.stroke();
+    },
+    draw(g, S, ox, oy) {
+      if (!this.val) return;
+      const lw = Math.sqrt(ps * unit);
+      g.save();
+      g.translate(ox, oy);
+      g.globalCompositeOperation = 'lighter';
+      g.lineJoin = 'round';
+      g.lineCap = 'round';
+      // aura eléctrica: el contorno tiembla con el espectro
+      const xs = new Float32Array(N), ys = new Float32Array(N);
+      for (let k = 0; k < N; k++) {
+        const o = barW * 0.5 + 2 * ps + this.val[k] * maxLen * (0.22 + 0.12 * Math.random());
+        xs[k] = cx + baseX[k] * S + normX[k] * o; ys[k] = cy + baseY[k] * S + normY[k] * o;
+      }
+      for (const [w, a, wh] of [[7, 0.12, 0], [1.6, 0.6, 0.5]]) {
+        g.strokeStyle = ringGradient(g, 0, a, wh, ox, oy);
+        g.lineWidth = w * lw;
+        g.beginPath();
+        g.moveTo(xs[0], ys[0]);
+        for (let k = 1; k < N; k++) g.lineTo(xs[k], ys[k]);
+        g.closePath();
+        g.stroke();
+      }
+      let flash = 0;
+      for (const b of this.bolts) {
+        const t = b.age / b.life, fl = (0.6 + 0.4 * Math.random()) * Math.pow(1 - t, 0.6);
+        const c = tone(b.p), core = mix(c, WHITE, 0.8);
+        if (b.big && b.age < 0.07) flash = Math.max(flash, b.w * 0.5);
+        this.stroke(g, b.pts, (b.big ? 9 : 4) * b.w * lw, c, 0.22 * fl);
+        this.stroke(g, b.pts, (b.big ? 1.8 : 1.1) * b.w * lw, core, 0.95 * fl);
+        for (const p of b.br) {
+          this.stroke(g, p, 5 * b.w * lw, c, 0.16 * fl);
+          this.stroke(g, p, 1.1 * b.w * lw, core, 0.75 * fl);
+        }
+      }
+      g.restore();
+      if (flash > 0) {
+        g.globalCompositeOperation = 'lighter';
+        g.fillStyle = rgba(accent, 0.05 * flash);
+        g.fillRect(0, 0, W, H);
+        g.globalCompositeOperation = 'source-over';
+      }
+    },
+  };
+
+  // 15 · Reactor futurista: anillos de interfaz que giran alrededor del logo
+  MODE_IMPL.reactor = {
+    rot: [0, 0, 0, 0, 0], sweep: 0, blink: 0,
+    reset() {},
+    update(dt) {
+      const e = 1 + Math.min(3, energyEnv * 4), dir = cfg.spin < 0 ? -1 : 1;
+      const sp = [0.05, -0.12, 0.2, -0.06, 0.03];
+      for (let i = 0; i < 5; i++) this.rot[i] += sp[i] * e * dt * dir;
+      this.sweep += dt * (0.7 + Math.min(3, energyEnv * 4)) * dir;
+      this.blink *= Math.exp(-3 * dt);
+    },
+    ring(i, S) { const rx = sw * S * (1.1 + 0.13 * i); return [rx, rx * 0.46]; },
+    beat(strength, count) {
+      this.blink = Math.max(this.blink, strength);
+      const [rx, ry] = this.ring(3, curS);
+      for (let n = 0; n < count; n++) {
+        const th = this.rot[3] + Math.random() * Math.PI * 2;
+        const [x, y, nx, ny] = ellPt(cx, cy, rx, ry, th);
+        spark(x, y, nx, ny, 0.5 + strength, ringP((th / (Math.PI / 2)) % 4));
+      }
+    },
+    draw(g, S, ox, oy) {
+      const X = cx + ox, Y = cy + oy, lw = Math.sqrt(ps * unit), bassN = Math.min(1, bassEnv * 1.25), TAU = Math.PI * 2;
+      g.globalCompositeOperation = 'lighter';
+      // núcleo
+      const core = g.createRadialGradient(X, Y, 0, X, Y, sw * S * 1.25);
+      core.addColorStop(0, rgba(accent, 0.2 + 0.35 * bassN));
+      core.addColorStop(1, rgba(accent, 0));
+      g.fillStyle = core;
+      g.fillRect(X - sw * 2.5, Y - sw * 2.5, sw * 5, sw * 5);
+      // anillo 0: marcas de medición que siguen al espectro
+      let [rx, ry] = this.ring(0, S);
+      g.lineCap = 'butt';
+      g.strokeStyle = ringGradient(g, 0, 0.35, 0.2, ox, oy);
+      g.lineWidth = lw;
+      g.beginPath(); g.ellipse(X, Y, rx, ry, 0, 0, TAU); g.stroke();
+      const T = Math.max(72, Math.min(240, Math.round(cfg.barcount * 0.9)));
+      g.lineWidth = Math.max(1, ((Math.PI * (rx + ry)) / T) * 0.5 * Math.max(0.3, cfg.barwidth / 55));
+      g.strokeStyle = ringGradient(g, 0, 0.95, 0.35, ox, oy);
+      g.beginPath();
+      for (let t = 0; t < T; t++) {
+        const th = this.rot[0] + (t / T) * TAU, u = ((t + 0.5) / T) * 4 + spinOffset * 4;
+        const v = spec(ringF(u), ringCh(u)), len = 2 * ps + v * sw * S * 0.24 * (cfg.barlength / 65);
+        const [x, y, nx, ny] = ellPt(X, Y, rx, ry, th);
+        g.moveTo(x, y); g.lineTo(x + nx * len, y + ny * len);
+      }
+      g.stroke();
+      // anillo 1: 24 segmentos que se encienden con su banda
+      [rx, ry] = this.ring(1, S);
+      const SEG = 24, gap = 0.035;
+      for (let s = 0; s < SEG; s++) {
+        const a0 = this.rot[1] + (s / SEG) * TAU + gap, a1 = a0 + TAU / SEG - 2 * gap;
+        let m = ((a0 + a1) / 2) % TAU; if (m < 0) m += TAU;
+        const u = m / (Math.PI / 2), v = spec(ringF(u), ringCh(u));
+        g.strokeStyle = rgba(mix(tone(ringP(u)), WHITE, 0.4 * v), 0.1 + 0.85 * v);
+        g.lineWidth = (2 + 6 * v) * lw;
+        g.beginPath(); g.ellipse(X, Y, rx, ry, 0, a0, a1); g.stroke();
+      }
+      // anillo 2: línea discontinua y tres cometas que corren con la energía
+      [rx, ry] = this.ring(2, S);
+      g.setLineDash([3 * lw, 9 * lw]);
+      g.strokeStyle = rgba(accent, 0.3);
+      g.lineWidth = 1.5 * lw;
+      g.beginPath(); g.ellipse(X, Y, rx, ry, 0, 0, TAU); g.stroke();
+      g.setLineDash([]);
+      g.lineCap = 'round';
+      const tail = 0.25 + 0.7 * bassN;
+      for (let c = 0; c < 3; c++) {
+        const head = this.sweep + (c * TAU) / 3;
+        for (let i = 0; i < 8; i++) {
+          const a1 = head - (i / 8) * tail, a0 = head - ((i + 1) / 8) * tail;
+          g.strokeStyle = rgba(mix(accent, WHITE, i ? 0.2 : 0.7), (1 - i / 8) * 0.9);
+          g.lineWidth = (3.5 - i * 0.3) * lw;
+          g.beginPath(); g.ellipse(X, Y, rx, ry, 0, a0, a1); g.stroke();
+        }
+      }
+      // anillo 3: cuatro arcos gruesos que crecen con el bajo
+      [rx, ry] = this.ring(3, S);
+      g.lineCap = 'butt';
+      for (let q = 0; q < 4; q++) {
+        const mid = this.rot[3] + q * (Math.PI / 2) + Math.PI / 4, half = 0.1 + 0.42 * bassN;
+        g.strokeStyle = rgba(mix(tone(spreadK() * (q % 2 ? 0.8 : 0.2)), WHITE, 0.25 * bassN), 0.45 + 0.45 * bassN);
+        g.lineWidth = (5 + 4 * bassN) * lw;
+        g.beginPath(); g.ellipse(X, Y, rx, ry, 0, mid - half, mid + half); g.stroke();
+      }
+      // anillo 4: marcadores que parpadean con cada golpe
+      [rx, ry] = this.ring(4, S);
+      g.strokeStyle = rgba(accent, 0.14);
+      g.lineWidth = lw;
+      g.beginPath(); g.ellipse(X, Y, rx, ry, 0, 0, TAU); g.stroke();
+      g.fillStyle = rgba(mix(accent, WHITE, 0.5), 0.35 + 0.6 * this.blink);
+      g.beginPath();
+      for (let i = 0; i < 12; i++) {
+        const [x, y, nx, ny] = ellPt(X, Y, rx, ry, this.rot[4] + (i / 12) * TAU), s = (4 + 3 * this.blink) * lw;
+        g.moveTo(x + nx * s * 1.6, y + ny * s * 1.6);
+        g.lineTo(x - ny * s, y + nx * s);
+        g.lineTo(x + ny * s, y - nx * s);
+        g.closePath();
+      }
+      g.fill();
+      g.globalCompositeOperation = 'source-over';
+    },
+  };
+
+  // 16 · Muro de puntos LED: columnas de lado a lado que crecen desde el centro hacia arriba y abajo
+  MODE_IMPL.dotmatrix = {
+    key: '', grid: null, C: 0,
+    reset() { this.key = ''; },
+    layout() {
+      const C = Math.max(32, Math.min(120, Math.round(cfg.barcount / 2.5)));
+      const pitch = (W * 0.97) / C, band = freeBand(0);
+      const half = Math.max(H * 0.12, Math.min(cy - band.top, band.bot - cy) - H * 0.015);
+      const R = Math.max(4, Math.floor(half / pitch));
+      const r = pitch * 0.5 * Math.min(0.9, Math.max(0.3, cfg.barwidth / 100 + 0.25));
+      return { C, R, pitch, r, x0: (W - pitch * C) / 2 + pitch / 2 };
+    },
+    update(dt) {
+      const L = this.layout();
+      if (L.C !== this.C) { this.C = L.C; this.val = new Float32Array(L.C); this.peak = new Float32Array(L.C); this.hold = new Float32Array(L.C); }
+      for (let c = 0; c < L.C; c++) {
+        const v = colSpec(c, L.C);
+        this.val[c] = v;
+        if (v >= this.peak[c]) { this.peak[c] = v; this.hold[c] = 0.3; }
+        else if ((this.hold[c] -= dt) <= 0) this.peak[c] = Math.max(v, this.peak[c] - dt * 0.45);
+      }
+    },
+    // rejilla de puntos apagados (se dibuja una vez y se reutiliza)
+    buildGrid(L) {
+      const key = [W, H, Math.round(cy), L.C, L.R, L.r.toFixed(2)].join(':');
+      if (key === this.key) return;
+      this.key = key;
+      if (!this.grid) this.grid = mk();
+      const [c, g] = this.grid;
+      c.width = W; c.height = H;
+      g.fillStyle = '#fff';
+      g.beginPath();
+      for (let j = 0; j < L.R; j++) {
+        const dy = (j + 0.5) * L.pitch;
+        for (let i = 0; i < L.C; i++) {
+          const x = L.x0 + i * L.pitch;
+          g.moveTo(x + L.r, cy - dy); g.arc(x, cy - dy, L.r, 0, Math.PI * 2);
+          g.moveTo(x + L.r, cy + dy); g.arc(x, cy + dy, L.r, 0, Math.PI * 2);
+        }
+      }
+      g.fill();
+    },
+    beat(strength, count) {
+      if (!this.C) return;
+      const L = this.layout();
+      for (let n = 0; n < count; n++) {
+        let c = (Math.random() * L.C) | 0;
+        for (let j = 0; j < 2; j++) { const d = (Math.random() * L.C) | 0; if (this.val[d] > this.val[c]) c = d; }
+        const up = Math.random() < 0.5, d = (Math.round(this.val[c] * L.R) + 0.5) * L.pitch;
+        spark(L.x0 + c * L.pitch, cy + (up ? -d : d), 0, up ? -1 : 1, 0.4 + strength, posP(colT(c, L.C)));
+      }
+    },
+    draw(g, S, ox, oy) {
+      if (!this.C) return;
+      const L = this.layout();
+      this.buildGrid(L);
+      g.globalAlpha = 0.08;
+      g.drawImage(this.grid[0], ox, oy);
+      g.globalAlpha = 1;
+      const lit = new Int16Array(L.C);
+      for (let c = 0; c < L.C; c++) lit[c] = Math.round(this.val[c] * L.R);
+      for (let j = 0; j < L.R; j++) {
+        const q = j / Math.max(1, L.R - 1), dy = (j + 0.5) * L.pitch;
+        g.fillStyle = rgba(toneTip(posP(q), q));
+        g.beginPath();
+        let any = false;
+        for (let c = 0; c < L.C; c++) {
+          if (lit[c] <= j) continue;
+          const x = L.x0 + c * L.pitch + ox;
+          g.moveTo(x + L.r, cy + oy - dy); g.arc(x, cy + oy - dy, L.r, 0, Math.PI * 2);
+          g.moveTo(x + L.r, cy + oy + dy); g.arc(x, cy + oy + dy, L.r, 0, Math.PI * 2);
+          any = true;
+        }
+        if (any) g.fill();
+      }
+      if (cfg.peaks) {
+        g.fillStyle = rgba(cycleMode ? mix(accent, WHITE, 0.75) : cfg.color2, 0.95);
+        g.beginPath();
+        for (let c = 0; c < L.C; c++) {
+          const j = Math.min(L.R - 1, Math.round(this.peak[c] * L.R));
+          if (j < lit[c] || j < 1) continue;
+          const x = L.x0 + c * L.pitch + ox, dy = (j + 0.5) * L.pitch;
+          g.moveTo(x + L.r, cy + oy - dy); g.arc(x, cy + oy - dy, L.r, 0, Math.PI * 2);
+          g.moveTo(x + L.r, cy + oy + dy); g.arc(x, cy + oy + dy, L.r, 0, Math.PI * 2);
+        }
+        g.fill();
+      }
+    },
+  };
+
+  // 17 · Ciudad de bloques 3D: la fila de delante es el espectro actual y las anteriores retroceden
+  MODE_IMPL.blocks3d = {
+    hist: [], acc: 0, C: 0,
+    reset() { this.hist = []; this.C = 0; },
+    sample(row) { const C = row.length; for (let c = 0; c < C; c++) row[c] = colSpec(c, C); },
+    update(dt) {
+      const C = Math.max(12, Math.min(36, Math.round(cfg.barcount / 7))), R = 13;
+      if (C !== this.C || this.hist.length !== R) { this.C = C; this.hist = []; for (let i = 0; i < R; i++) this.hist.push(new Float32Array(C)); }
+      this.acc += dt;
+      if (this.acc >= 0.09) { this.acc %= 0.09; this.hist.unshift(this.hist.pop()); }
+      this.sample(this.hist[0]);
+    },
+    proj(S) {
+      const band = freeBand(0), Z = 3;
+      const yFront = Math.min(H * 0.985, band.bot - H * 0.01);
+      const yBack = Math.min(yFront - H * 0.12, cy + LOGO_SOLID_H * sw * pulseK + H * 0.02);
+      const hz = (yBack - yFront / Z) / (1 - 1 / Z);
+      return { Z, yFront, hz, F: W * 0.47, Hs: (yFront - hz) * 0.42 * (cfg.barlength / 65) };
+    },
+    beat(strength, count) {
+      if (!this.C) return;
+      const P = this.proj(curS), row = this.hist[0];
+      for (let n = 0; n < count; n++) {
+        let c = (Math.random() * this.C) | 0;
+        for (let j = 0; j < 2; j++) { const d = (Math.random() * this.C) | 0; if (row[d] > row[c]) c = d; }
+        const xw = -1 + (2 * (c + 0.5)) / this.C, z = 1.05;
+        const x = cx + (xw * P.F) / z, y = P.hz + (P.yFront - P.hz) / z - (row[c] * P.Hs) / z;
+        spark(x, y, (Math.random() - 0.5) * 0.6, -1, 0.4 + strength, posP(colT(c, this.C)));
+      }
+    },
+    draw(g, S, ox, oy) {
+      const C = this.C, R = this.hist.length;
+      if (!C) return;
+      const P = this.proj(S), dz = (P.Z - 1) / (R - 1), pitch = 2 / C;
+      const X = (xw, z) => cx + ox + (xw * P.F) / z, Yf = (z) => oy + P.hz + (P.yFront - P.hz) / z;
+      // suelo: líneas de la rejilla
+      g.strokeStyle = rgba(accent, 0.12);
+      g.lineWidth = Math.max(1, ps);
+      g.beginPath();
+      for (let c = 0; c <= C; c += 2) { const xw = -1 + c * pitch; g.moveTo(X(xw, 0.95), Yf(0.95)); g.lineTo(X(xw, P.Z + dz), Yf(P.Z + dz)); }
+      for (let r = 0; r <= R; r += 2) { const z = 0.95 + r * dz; g.moveTo(X(-1, z), Yf(z)); g.lineTo(X(1, z), Yf(z)); }
+      g.stroke();
+      const quad = (a, b, c, d) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill(); };
+      const order = [];
+      for (let i = 0; i < C / 2; i++) { order.push(i); if (C - 1 - i !== i) order.push(C - 1 - i); }
+      for (let r = R - 1; r >= 0; r--) {
+        const row = this.hist[r], z = 1 + r * dz, zf = z - dz * 0.36, zb = z + dz * 0.36;
+        const fog = 1 - (r / R) * 0.8;
+        for (const c of order) {
+          const v = row[c], t = colT(c, C), col = tone(posP(t));
+          const xl = -1 + c * pitch + pitch * 0.14, xr = xl + pitch * 0.72;
+          const h = Math.max(0.012, v) * P.Hs;
+          const fbl = [X(xl, zf), Yf(zf)], fbr = [X(xr, zf), Yf(zf)];
+          const ftl = [fbl[0], fbl[1] - h / zf], ftr = [fbr[0], fbr[1] - h / zf];
+          const btl = [X(xl, zb), Yf(zb) - h / zb], btr = [X(xr, zb), Yf(zb) - h / zb];
+          const bbl = [X(xl, zb), Yf(zb)], bbr = [X(xr, zb), Yf(zb)];
+          g.fillStyle = rgba(mix(col, [0, 0, 0], 0.62), fog);
+          if (xr < 0) quad(fbr, bbr, btr, ftr); else if (xl > 0) quad(fbl, bbl, btl, ftl);
+          g.fillStyle = rgba(mix(col, [0, 0, 0], 0.35), fog);
+          quad(fbl, fbr, ftr, ftl);
+          g.fillStyle = rgba(toneTip(posP(t), Math.min(1, v * 1.2)), fog);
+          quad(ftl, ftr, btr, btl);
+        }
+      }
+      // brillo en el borde superior de la fila de delante
+      const row = this.hist[0], zf = 1 - dz * 0.36;
+      g.globalCompositeOperation = 'lighter';
+      g.lineWidth = 2 * Math.sqrt(ps * unit);
+      g.lineCap = 'round';
+      for (let c = 0; c < C; c++) {
+        const xl = -1 + c * pitch + pitch * 0.14, xr = xl + pitch * 0.72, y = Yf(zf) - (Math.max(0.012, row[c]) * P.Hs) / zf;
+        g.strokeStyle = rgba(mix(tone(posP(colT(c, C))), WHITE, 0.6), 0.35 + 0.65 * row[c]);
+        g.beginPath(); g.moveTo(X(xl, zf), y); g.lineTo(X(xr, zf), y); g.stroke();
+      }
+      g.globalCompositeOperation = 'source-over';
+    },
+  };
+
+  // 18 · Logo en llamas: fuego que sube desde el contorno; cada zona arde con su banda
+  MODE_IMPL.flames = {
+    parts: [], acc: null, sprites: null, SPR: 12,
+    reset() { this.parts = []; this.acc = null; },
+    update(dt) {
+      if (!this.acc || this.acc.length !== N) this.acc = new Float32Array(N);
+      const amt = (0.55 + cfg.particleamount / 100 * 0.9) * (180 / N);
+      for (let k = 0; k < N; k++) {
+        if (normY[k] > 0.6) continue; // por debajo del logo no salen llamas
+        const u = arcU[k] + spinOffset * 4, v = spec(ringF(u), ringCh(u));
+        this.acc[k] = Math.min(2, this.acc[k] + dt * (0.35 + v * v * 13) * amt);
+        while (this.acc[k] >= 1 && this.parts.length < 1400) {
+          this.acc[k] -= 1;
+          const sp = sw * (0.12 + v * 0.5), o = Math.random() * barW, j = (k + 1) % N, fr = Math.random();
+          this.parts.push({
+            x: cx + (baseX[k] + (baseX[j] - baseX[k]) * fr) * curS + normX[k] * o, y: cy + (baseY[k] + (baseY[j] - baseY[k]) * fr) * curS + normY[k] * o,
+            vx: normX[k] * sp * 0.25 + (Math.random() - 0.5) * sw * 0.06, vy: normY[k] * sp * 0.25 - sw * (0.2 + v * 0.5),
+            age: 0, life: 0.4 + Math.random() * 0.4 + v * 0.5, r: sw * (0.045 + 0.06 * v) * (0.7 + Math.random() * 0.6), ph: Math.random() * 6.28,
+          });
+        }
+      }
+      const drag = Math.exp(-1.3 * dt);
+      for (let i = this.parts.length - 1; i >= 0; i--) {
+        const p = this.parts[i];
+        p.age += dt;
+        if (p.age >= p.life) { this.parts[i] = this.parts[this.parts.length - 1]; this.parts.pop(); continue; }
+        p.vy -= sw * 1.0 * dt;
+        p.vx += (Math.sin((p.x / sw) * 9 + time * 2.7) + 0.7 * Math.sin((p.y / sw) * 13 - time * 5.3 + (p.x / sw) * 4)) * sw * 0.9 * dt;
+        p.vx *= drag; p.vy *= drag;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+      }
+    },
+    beat(strength, count) {
+      for (let n = 0; n < count; n++) {
+        let k = (Math.random() * N) | 0;
+        if (normY[k] > 0.3) k = (k + (N >> 1)) % N;
+        spark(cx + baseX[k] * curS, cy + baseY[k] * curS, normX[k] * 0.4, -1, 0.5 + strength, ringP(arcU[k]));
+      }
+    },
+    draw(g, S, ox, oy) {
+      if (!this.sprites) { this.sprites = []; for (let i = 0; i < this.SPR; i++) { const sp = mk(); sp[0].width = sp[0].height = 64; this.sprites.push(sp); } }
+      // colores según la edad: casi blanco → color de la paleta → rojo oscuro que se apaga
+      const p0 = spreadK() * 0.3;
+      for (let i = 0; i < this.SPR; i++) {
+        const t = i / (this.SPR - 1);
+        const hot = mix(tone(p0), [1, 0.95, 0.75], 0.65), mid = tone(p0), cool = mix(tone(p0 + spreadK() * 0.6 + 0.08), [0, 0, 0], 0.35);
+        const col = t < 0.35 ? mix(hot, mid, t / 0.35) : mix(mid, cool, (t - 0.35) / 0.65);
+        paintSoft(this.sprites[i][1], 64, col, t < 0.2 ? 0.35 : 0.1, 1);
+      }
+      g.globalCompositeOperation = 'lighter';
+      for (const p of this.parts) {
+        const t = p.age / p.life, i = Math.min(this.SPR - 1, Math.floor(t * this.SPR));
+        const size = p.r * (1.25 - 0.95 * t), tall = size * (1.3 + 0.9 * t);
+        g.globalAlpha = Math.pow(1 - t, 1.2) * 0.5;
+        g.drawImage(this.sprites[i][0], p.x + ox - size, p.y + oy - tall * 1.3, size * 2, tall * 2);
+      }
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
+    },
+  };
+
+  // 19 · Espiral galáctica: brazos de luz que giran; del centro (graves) a las puntas (agudos)
+  MODE_IMPL.spiral = {
+    rot: 0, waves: [], stars: null, A: 3,
+    reset() { this.waves = []; },
+    update(dt) {
+      this.rot += dt * (0.08 + Math.min(1.1, energyEnv * 1.5)) * (cfg.spin < 0 ? -1 : 1);
+      for (const w of this.waves) w.t += dt;
+      this.waves = this.waves.filter((w) => w.t < 1.8);
+      if (!this.stars) {
+        this.stars = [];
+        for (let i = 0; i < 650; i++) this.stars.push({ f: Math.pow(Math.random(), 0.8), arm: (Math.random() * this.A) | 0, off: (Math.random() - 0.5) * 2, ph: Math.random() * 6.28 });
+      }
+    },
+    pos(arm, f, S, X, Y) {
+      const R0 = sw * S * 0.8, R1 = Math.hypot(W, H) * 0.62;
+      const r = R0 + (R1 - R0) * Math.pow(f, 0.9), th = this.rot + arm * ((Math.PI * 2) / this.A) + f * Math.PI * 2.3;
+      return [X + Math.cos(th) * r, Y + Math.sin(th) * r * 0.6, r, th];
+    },
+    beat(strength, count) {
+      this.waves.push({ t: 0, s: strength });
+      for (let n = 0; n < count; n++) {
+        const f = 0.15 + Math.random() * 0.6, [x, y, , th] = this.pos((Math.random() * this.A) | 0, f, curS, cx, cy);
+        spark(x, y, Math.cos(th), Math.sin(th) * 0.6, 0.4 + strength, posP(f));
+      }
+    },
+    draw(g, S, ox, oy) {
+      if (!this.stars) return;
+      const X = cx + ox, Y = cy + oy, lw = Math.sqrt(ps * unit), bassN = Math.min(1, bassEnv * 1.25), treb = bandAvg(0.5, 1);
+      const R1 = Math.hypot(W, H) * 0.62;
+      g.globalCompositeOperation = 'lighter';
+      const core = g.createRadialGradient(X, Y, 0, X, Y, sw * S * 1.6);
+      core.addColorStop(0, rgba(mix(accent, WHITE, 0.2), 0.3 + 0.35 * bassN));
+      core.addColorStop(1, rgba(accent, 0));
+      g.fillStyle = core;
+      g.fillRect(X - sw * 3, Y - sw * 3, sw * 6, sw * 6);
+      // ondas en cada golpe
+      for (const w of this.waves) {
+        const t = w.t / 1.8, r = sw * S * 0.6 + t * R1;
+        g.strokeStyle = rgba(accent, (1 - t) * 0.4 * w.s);
+        g.lineWidth = (2 + 6 * (1 - t)) * lw;
+        g.beginPath(); g.ellipse(X, Y, r, r * 0.6, 0, 0, Math.PI * 2); g.stroke();
+      }
+      // polvo de estrellas alrededor de los brazos (brilla con los agudos)
+      g.fillStyle = rgba(cycleMode ? mix(accent, WHITE, 0.7) : cfg.color2, 1);
+      g.globalAlpha = 0.25 + 0.6 * Math.min(1, treb * 1.5);
+      g.beginPath();
+      for (const s of this.stars) {
+        const [x, y, r] = this.pos(s.arm, s.f, S, X, Y), spread = r * 0.16 * s.off;
+        const px = x + Math.cos(s.ph) * spread, py = y + Math.sin(s.ph) * spread * 0.6;
+        const rad = (0.7 + 1.5 * Math.abs(Math.sin(time * 2.3 + s.ph))) * ps * (0.6 + s.f);
+        g.moveTo(px + rad, py); g.arc(px, py, rad, 0, Math.PI * 2);
+      }
+      g.fill();
+      g.globalAlpha = 1;
+      // brazos: trazos de luz cuyo grosor y brillo siguen al espectro (centro = graves, puntas = agudos)
+      const P = Math.max(90, Math.min(260, Math.round(cfg.barcount)));
+      g.lineCap = 'round';
+      for (let arm = 0; arm < this.A; arm++) {
+        const ch = arm % 2, xs = new Float32Array(P), ys = new Float32Array(P), vs = new Float32Array(P);
+        for (let i = 0; i < P; i++) {
+          const f = i / (P - 1), [x, y] = this.pos(arm, f, S, X, Y);
+          xs[i] = x; ys[i] = y; vs[i] = spec(f, ch);
+        }
+        for (const [wk, ak, wh] of [[3.2, 0.13, 0], [1, 0.85, 0.35]]) {
+          for (let i = 1; i < P; i++) {
+            const f = i / (P - 1), v = (vs[i] + vs[i - 1]) / 2;
+            g.strokeStyle = rgba(mix(tone(posP(f) + arm * 0.06), WHITE, wh * v), ak * (0.18 + 0.82 * v) * (1 - f * 0.35));
+            g.lineWidth = (2.2 + v * 15) * lw * (0.6 + f * 0.8) * wk;
+            g.beginPath(); g.moveTo(xs[i - 1], ys[i - 1]); g.lineTo(xs[i], ys[i]); g.stroke();
+          }
+        }
+      }
+      g.globalCompositeOperation = 'source-over';
+    },
+  };
+
+  // 20 · Lluvia digital: gotas que caen en columnas; cada columna es una banda del espectro
+  MODE_IMPL.rain = {
+    drops: [], acc: null, val: null,
+    reset() { this.drops = []; this.acc = null; },
+    cols() { return Math.max(40, Math.min(160, Math.round(cfg.barcount / 1.6))); },
+    update(dt) {
+      const C = this.cols();
+      if (!this.acc || this.acc.length !== C) { this.acc = new Float32Array(C); this.val = new Float32Array(C); this.drops = []; }
+      for (let c = 0; c < C; c++) {
+        const v = colSpec(c, C);
+        this.val[c] = v;
+        this.acc[c] = Math.min(1.5, this.acc[c] + dt * (0.06 + v * v * 6));
+        if (this.acc[c] >= 1 && this.drops.length < 900) {
+          this.acc[c] -= 1;
+          const len = H * (0.05 + v * 0.22);
+          this.drops.push({ c, y: -Math.random() * H * 0.05, len, speed: H * (0.3 + v * 1.25), v, k: Math.min(5, Math.floor(colT(c, C) * 6)) });
+        }
+      }
+      for (let i = this.drops.length - 1; i >= 0; i--) {
+        const d = this.drops[i];
+        d.y += d.speed * dt;
+        if (d.y - d.len > H) { this.drops[i] = this.drops[this.drops.length - 1]; this.drops.pop(); }
+      }
+    },
+    beat(strength, count) {
+      if (!this.val) return;
+      const C = this.val.length;
+      for (let n = 0; n < count; n++) {
+        let c = (Math.random() * C) | 0;
+        for (let j = 0; j < 2; j++) { const d = (Math.random() * C) | 0; if (this.val[d] > this.val[c]) c = d; }
+        if (this.drops.length < 900) this.drops.push({ c, y: 0, len: H * 0.3, speed: H * (1.2 + strength), v: 1, k: Math.min(5, Math.floor(colT(c, C) * 6)) });
+      }
+    },
+    draw(g, S, ox, oy) {
+      if (!this.val) return;
+      const C = this.val.length, pitch = W / C, seg = Math.max(3 * ps, H * 0.011);
+      g.globalCompositeOperation = 'lighter';
+      g.lineCap = 'butt';
+      g.lineWidth = Math.max(1, pitch * 0.32 * Math.max(0.4, cfg.barwidth / 55));
+      g.setLineDash([seg, seg * 0.45]);
+      // cada gota: cabeza brillante y cola que se apaga (3 tramos), agrupadas por color
+      const SEGS = [[0, 0.22, 1], [0.22, 0.55, 0.55], [0.55, 1, 0.2]];
+      for (let k = 0; k < 6; k++) {
+        const col = mix(tone(posP(k / 5)), WHITE, 0.15);
+        for (const [a, b, al] of SEGS) {
+          g.strokeStyle = rgba(col, al);
+          g.beginPath();
+          for (const d of this.drops) {
+            if (d.k !== k) continue;
+            const x = (d.c + 0.5) * pitch + ox, y0 = d.y - d.len * a + oy, y1 = d.y - d.len * b + oy;
+            g.moveTo(x, y0); g.lineTo(x, y1);
+          }
+          g.stroke();
+        }
+      }
+      g.setLineDash([]);
+      g.fillStyle = rgba(cycleMode ? mix(accent, WHITE, 0.8) : cfg.color2, 0.95);
+      g.beginPath();
+      const hw = g.lineWidth * 0.9;
+      for (const d of this.drops) { const x = (d.c + 0.5) * pitch + ox; g.rect(x - hw, d.y + oy - seg * 0.9, hw * 2, seg * 0.9); }
+      g.fill();
+      // reflejo del espectro en el borde inferior
+      for (let k = 0; k < 6; k++) {
+        g.fillStyle = rgba(tone(posP(k / 5)), 0.55);
+        g.beginPath();
+        for (let c = 0; c < C; c++) {
+          if (Math.min(5, Math.floor(colT(c, C) * 6)) !== k) continue;
+          const h = H * 0.035 * this.val[c];
+          g.rect(c * pitch + pitch * 0.18 + ox, H - h + oy, pitch * 0.64, h);
+        }
+        g.fill();
+      }
+      g.globalCompositeOperation = 'source-over';
+      clearTextAreas(g, 0.85);
+    },
+  };
+
   // ---------------------------------------------------------------------------
   // Reloj y frases (capa HTML encima del lienzo)
   // ---------------------------------------------------------------------------
@@ -1725,11 +2791,16 @@
   }
 
   // Frase: se coloca después de calcular la geometría (depende del tamaño del logo)
+  // distancia (px del lienzo) del centro del logo al borde superior de la frase cuando va debajo
+  function quoteExt(pos) {
+    if (pos === 'ring') return (ringEy * pulseK + lenK * 0.6) * sw;
+    return (mode.qext !== undefined ? mode.qext : LOGO_SOLID_H * pulseK) * sw;
+  }
+
   function layoutQuote() {
     let pos = quotePos(), top = 0;
     if (pos === 'ring' || pos === 'logo') {
-      const ext = pos === 'ring' ? (ringEy * pulseK + lenK * 0.6) * sw : LOGO_SOLID_H * pulseK * sw;
-      top = cy + ext + H * 0.03;
+      top = cy + quoteExt(pos) + H * 0.03;
       if (top + quoteHeightCss() * dpr > H * 0.985) pos = 'bottom';
     }
     quoteEl.dataset.pos = pos;
@@ -1743,6 +2814,11 @@
     else if (pos === 'bottom') quoteBand = { y0: H - window.innerHeight * 0.07 * dpr - qh, y1: H - window.innerHeight * 0.07 * dpr };
     else if (pos === 'top') { const y0 = (parseFloat(quoteEl.style.top) || window.innerHeight * 0.06) * dpr; quoteBand = { y0, y1: y0 + qh }; }
     else quoteBand = { y0: top, y1: top + qh };
+    if (quoteBand) {
+      const r = quoteText.getBoundingClientRect();
+      quoteBand.x0 = r.width ? r.left * dpr : W * 0.1;
+      quoteBand.x1 = r.width ? r.right * dpr : W * 0.9;
+    }
   }
 
   function updateAccentCss(now) {
